@@ -479,21 +479,61 @@ thead th:last-child{border-start-end-radius:16px}
   .toast{transition:opacity .2s}
 }
 
+/* ============================================================
+   UI/UX Pro Max audit fixes (2027-01-01) — general guidance
+   from the skill priority table (text only, no database):
+   P1 contrast/focus, P2 touch 44px, P5 responsive,
+   P6 type >=12px, P7 reduced-motion (already), P10 charts.
+   Palette identity preserved; only failing tokens darkened.
+   ============================================================ */
+:root{--faint:#5f708c;--green:#0e6e4f;--red:#c81e1e;
+  --grad:linear-gradient(120deg,var(--navy) 0%,var(--indigo) 62%,var(--sky) 135%)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:focus-visible{outline:3px solid #0369a1;outline-offset:2px}
+.side-search:focus,.toolbar input:focus,.toolbar select:focus,
+.field input:focus,.field select:focus,.field textarea:focus,.palette input:focus{
+  outline:3px solid rgba(3,105,161,.55);outline-offset:1px}
+.hero .eyebrow,.hero-date{color:#d6e6ff}
+.star{color:#7c8dab;min-width:44px;min-height:44px}
+.star:hover,.star.on{color:#92400e}
+.btn.small{min-height:44px;padding-block:10px}
+.chip{min-height:44px}
+.group-head{min-height:44px;font-size:.75rem}
+.badge{font-size:.75rem}
+.icon-btn .dot{font-size:.72rem}
+.trend{font-size:.75rem}
+.search-trigger kbd{font-size:.75rem}
+.brand p{font-size:.78rem}
+.data-label{font-size:.78rem}
+.profile-chip small{font-size:.78rem}
+thead th{font-size:.78rem}
+.task input[type="checkbox"]{width:24px;height:24px;flex:0 0 24px;cursor:pointer}
+.notif-item{min-height:44px}
+.cols2{grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr))}
+.cols3{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+body{overflow-x:hidden}
+.field.invalid select,.field.invalid textarea{border-color:var(--red)}
+.back-btn{display:none}
+.back-btn.show{display:grid}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
 </style>
 </head>
 <body>
 <a class="skip" href="#main" id="skipLink">تخطَّ إلى المحتوى</a>
 <div class="layout">
-  <aside class="sidebar" id="sidebar" aria-label="Navigation"></aside>
+  <nav class="sidebar" id="sidebar" aria-label="التنقل الرئيسي"></nav>
   <div class="scrim" id="scrim"></div>
   <main class="main" id="main" tabindex="-1">
-    <div class="topbar">
+    <header class="topbar">
       <div class="title-block">
-        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">☰</button>
-        <button class="icon-btn collapse-btn" id="collapseBtn" aria-label="Collapse navigation">⇤</button>
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="القائمة" aria-expanded="false" aria-controls="sidebar"><span aria-hidden="true">☰</span></button>
+        <button class="icon-btn back-btn" id="backBtn" aria-label="رجوع"><span aria-hidden="true">↩</span></button>
+        <button class="icon-btn collapse-btn" id="collapseBtn" aria-label="طي التنقل" aria-expanded="true"><span aria-hidden="true">⇤</span></button>
         <div>
           <h2 id="pageTitle"></h2>
-          <div class="crumbs" id="crumbs"></div>
+          <nav class="crumbs" id="crumbs" aria-label="مسار التنقل"></nav>
           <span class="data-label" id="dataLabel">بيانات افتراضية للتدريب والمحاكاة</span>
         </div>
       </div>
@@ -502,32 +542,33 @@ thead th:last-child{border-start-end-radius:16px}
           <span aria-hidden="true">⌕</span><span class="st-label" id="searchLabel">بحث سريع…</span><kbd>Ctrl K</kbd>
         </button>
         <button class="icon-btn" id="notifBtn" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">
-          <span aria-hidden="true">🔔</span><span class="dot" id="notifDot" hidden>0</span>
+          <span aria-hidden="true">🔔</span><span class="dot" id="notifDot" hidden aria-hidden="true">0</span>
         </button>
         <label class="crumbs" for="roleSel" data-i18n="role">الدور</label>
         <select class="btn" id="roleSel"></select>
         <button class="btn" id="langBtn">English</button>
         <div class="profile-chip" id="profileChip">
-          <span class="avatar" id="profileAvatar">أ</span>
+          <span class="avatar" id="profileAvatar" aria-hidden="true">أ</span>
           <span class="p-text"><b id="profileName">Ahlam Almutairi</b><small id="profileRole"></small></span>
         </div>
       </div>
-    </div>
+    </header>
     <div class="recent" id="recent"></div>
     <div id="view"></div>
     <footer id="footer"></footer>
   </main>
 </div>
-<div class="notif-panel" id="notifPanel" role="menu" aria-label="Notifications"></div>
+<div class="notif-panel" id="notifPanel" role="region" aria-label="الإشعارات"></div>
 <div class="palette-back" id="paletteBack">
-  <div class="palette" role="dialog" aria-modal="true" aria-label="Command palette">
-    <input id="paletteInput" type="search" maxlength="100" autocomplete="off">
-    <div class="palette-list" id="paletteList"></div>
+  <div class="palette" role="dialog" aria-modal="true" aria-label="بحث سريع">
+    <label class="sr-only" for="paletteInput" id="paletteLabel">بحث سريع</label>
+    <input id="paletteInput" type="search" maxlength="100" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="paletteList" aria-autocomplete="list">
+    <div class="palette-list" id="paletteList" role="listbox" aria-label="نتائج البحث"></div>
     <div class="palette-foot" id="paletteFoot"></div>
   </div>
 </div>
 <div class="modal-back" id="modalBack" role="dialog" aria-modal="true"><div class="modal" id="modalBox"></div></div>
-<div class="toast" id="toast" role="status"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 <script>
 "use strict";
 /* ============================================================
@@ -741,17 +782,17 @@ const kpiCard=(label,value,sub,icon,tone,trend)=>`<div class="card kpi ${tone||"
   <div class="k-sub">${sub||""} ${trend||""}</div></div>`;
 function barRows(rows){ const max=Math.max(...rows.map(r=>r.value),1);
   return rows.map((r,i)=>`<div class="bar-row"><span>${esc(r.label)}</span>
-   <div class="bar-track"><div class="bar-fill ${i%2?"striped":""}" style="width:${Math.round(r.value/max*100)}%"></div></div>
+   <div class="bar-track" role="img" aria-label="${esc(r.label)}: ${esc(r.display)}"><div class="bar-fill ${i%2?"striped":""}" style="width:${Math.round(r.value/max*100)}%"></div></div>
    <b>${esc(r.display)}</b></div>`).join(""); }
 function lineChart(points,label){ const w=560,h=180,p=28,max=Math.max(...points)*1.1,min=Math.min(...points)*0.9;
   const xy=points.map((v,i)=>[p+i*(w-2*p)/(points.length-1), h-p-(v-min)/(max-min)*(h-2*p)]);
   const path=xy.map((c,i)=>(i?"L":"M")+c[0].toFixed(1)+","+c[1].toFixed(1)).join(" ");
-  return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="${esc(label)}">
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="${esc(label)}: ${points[0]} ← ${points[points.length-1]}"><title>${esc(label)}</title>
    <path d="${path}" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linecap="round"/>
    ${xy.map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="4" fill="#0ea5e9"/>`).join("")}
    ${xy.map((c,i)=>`<text x="${c[0]}" y="${h-6}" font-size="11" text-anchor="middle" fill="#5b6b87">${points[i]}</text>`).join("")}</svg>`; }
 function donut(pct,label){ const r=64,c=2*Math.PI*r;
-  return `<svg viewBox="0 0 170 170" width="170" role="img" aria-label="${esc(label)} ${pct}%">
+  return `<svg viewBox="0 0 170 170" width="170" role="img" aria-label="${esc(label)} ${pct}%"><title>${esc(label)} ${pct}%</title>
    <circle cx="85" cy="85" r="${r}" fill="none" stroke="#e6e9f7" stroke-width="20"/>
    <circle cx="85" cy="85" r="${r}" fill="none" stroke="#4f46e5" stroke-width="20" stroke-linecap="round"
      stroke-dasharray="${(c*pct/100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 85 85)"/>
@@ -763,12 +804,12 @@ const statusPill=s=>{const map={active:["green",t("active")],probation:["amber",
   in_progress:["blue",L("قيد المعالجة","In progress")]};
   const m=map[s]||["gray",s]; return `<span class="pill ${m[0]}">${m[1]}</span>`;};
 const initials=n=>n.split(" ").slice(0,2).map(x=>x[0]).join("");
-const personCell=e=>`<div class="person"><span class="avatar">${esc(initials(e.name))}</span>
+const personCell=e=>`<div class="person"><span class="avatar" aria-hidden="true">${esc(initials(e.name))}</span>
   <span><b>${esc(e.name)}</b><small>${esc(e.code)} · ${esc(e.title)}</small></span></div>`;
 const simNote=()=>`<div class="note warn">⚠️ ${t("simulation")}</div>`;
 const emptyState=(emoji,title,sub)=>`<div class="empty-state"><span class="empty-emoji" aria-hidden="true">${emoji}</span><b>${title}</b>${sub?`<span>${sub}</span>`:""}</div>`;
 function genericTable(headers,rows){ return `<div class="table-wrap"><table><thead><tr>${
-  headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`; }
+  headers.map(h=>`<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`; }
 
 /* ---------- views ---------- */
 const VIEWS={};
@@ -837,7 +878,7 @@ VIEWS.dashboard=()=>{const k=kpis(),ds=deptStats();
     <div class="card"><h3>🇸🇦 ${t("saudization")}</h3><div style="text-align:center">${donut(k.saudization,t("saudization"))}</div>
       <div class="legend">${L("تقدير داخلي — ليس تصنيف نطاقات رسمياً.","Internal estimate — not an official Nitaqat classification.")}</div></div>
     <div class="card"><h3>📈 ${L("نمو عدد الموظفين (١٢ شهراً)","Headcount growth (12 months)")}</h3>
-      ${lineChart([452,458,461,467,470,475,480,484,488,492,496,k.headcount],"headcount")}
+      ${lineChart([452,458,461,467,470,475,480,484,488,492,496,k.headcount],L("نمو عدد الموظفين خلال ١٢ شهراً","Headcount growth over 12 months"))}
       <div class="legend">${t("source")}</div></div>
     <div class="card"><h3>🧲 ${L("خط التوظيف","Recruitment pipeline")}</h3>
       <div class="pipeline">${funnel.map(f=>`<div class="stage"><b>${fmt(f.n)}</b><span>${stageNames[f.s]}</span></div>`).join("")}</div>
@@ -888,7 +929,7 @@ VIEWS.org=()=>{const ds=deptStats();return `<div class="grid cols2">${ds.map(d=>
     <p><b>${fmt(d.count)}</b> ${t("employees")} · ${L("سعوديون","Saudis")}: <b>${fmt(d.saudis)}</b>
     (${Math.round(d.saudis/Math.max(d.count,1)*100)}%)</p>
     <p class="crumbs">${L("الخطة","Plan")}: ${fmt(d.plan)} · ${L("الميزانية السنوية","Annual budget")}: ${fmt(d.budget)} ${t("sar")}</p>
-    <div class="bar-track" style="margin-top:10px"><div class="bar-fill" style="width:${Math.min(100,Math.round(d.count/d.plan*100))}%"></div></div>
+    <div class="bar-track" role="img" aria-label="${L("الفعلي مقابل الخطة","Actual vs plan")}: ${fmt(d.count)}/${fmt(d.plan)}" style="margin-top:10px"><div class="bar-fill" style="width:${Math.min(100,Math.round(d.count/d.plan*100))}%"></div></div>
     <div class="legend">${L("الفعلي مقابل الخطة","Actual vs plan")}: ${fmt(d.count)}/${fmt(d.plan)}</div></div>`).join("")}</div>`;};
 
 VIEWS.leave=()=>`<div class="card"><h3>🌴 ${modName("leave")}</h3>${genericTable(
@@ -908,7 +949,7 @@ VIEWS.attendance=()=>{const today=new Date().toISOString().slice(0,10);
     ${Object.keys(counts).map(s=>`<span class="pill blue">${t(s)}: ${fmt(counts[s])}</span>`).join("")}</div>
   <div class="card">${genericTable([t("name"),t("dept"),t("status")],
     sample.map(e=>`<tr><td>${personCell(e)}</td><td>${deptName(e.dept)}</td>
-      <td><select data-att="${esc(e.code)}" aria-label="${esc(e.name)}">
+      <td><select data-att="${esc(e.code)}" aria-label="${L("حضور","Attendance")}: ${esc(e.name)}">
         ${["present","absent","late","remote"].map(s=>`<option value="${s}" ${(rec[e.code]||"present")===s?"selected":""}>${t(s)}</option>`).join("")}
       </select></td></tr>`).join(""))}</div>
   <p class="legend">${L("عينة ٤٠ موظفاً للعرض؛ تُحفظ التعديلات في متصفحك.","40-employee sample shown; changes save in your browser.")}</p>`;};
@@ -991,7 +1032,7 @@ VIEWS.lifecycle=()=>`<div class="grid cols2">
   <div class="card" style="margin-top:16px"><h3>${L("حاسبة نهاية الخدمة","EOSB calculator")}</h3>
     <div class="toolbar"><label>${L("الراتب الشهري","Monthly salary")} <input type="number" id="eosbSalary" value="10000" min="0" max="10000000" style="padding:10px;border:1px solid var(--line);border-radius:12px"></label>
     <label>${L("سنوات الخدمة","Years of service")} <input type="number" id="eosbYears" value="5" min="0" max="60" step="0.5" style="padding:10px;border:1px solid var(--line);border-radius:12px"></label>
-    <button class="btn primary" id="eosbBtn">${L("احسب","Calculate")}</button><b id="eosbOut"></b></div>
+    <button class="btn primary" id="eosbBtn">${L("احسب","Calculate")}</button><b id="eosbOut" role="status" aria-live="polite"></b></div>
     <p class="legend">${L("حساب تقريبي: نصف راتب عن كل سنة من أول ٥، وراتب كامل عما زاد (مادة ٨٤). يُتحقق من النص الرسمي قبل الصرف.",
       "Approximate calculation: half a month per year for the first 5, a full month beyond (Art. 84). Verify against the official text before payment.")}</p></div>`;
 
@@ -1211,15 +1252,16 @@ function badgeFor(id){ if(id==="inbox")return kpis().openTasks;
   if(id==="leave")return kpis().pendingLeaves;
   if(id==="servicedesk")return state.tickets.filter(x=>x.status==="open").length; return 0; }
 function navRow(id){const m=MODULES[id],b=badgeFor(id);
-  return `<div class="nav-row"><button class="nav-item ${current===id?"active":""}" data-nav="${id}">
+  return `<div class="nav-row"><button class="nav-item ${current===id?"active":""}" data-nav="${id}"
+      ${current===id?'aria-current="page"':""} aria-label="${modName(id)}${b?" ("+fmt(b)+")":""}">
     <span class="ic" aria-hidden="true">${m.ic}</span><span class="lbl">${modName(id)}</span>
-    ${b?`<span class="badge">${fmt(b)}</span>`:""}</button>
-    <button class="star ${favorites.includes(id)?"on":""}" data-star="${id}"
-      aria-label="${t("favorites")}: ${modName(id)}">${favorites.includes(id)?"★":"☆"}</button></div>`;}
+    ${b?`<span class="badge" aria-hidden="true">${fmt(b)}</span>`:""}</button>
+    <button class="star ${favorites.includes(id)?"on":""}" data-star="${id}" aria-pressed="${favorites.includes(id)}"
+      aria-label="${t("favorites")}: ${modName(id)}"><span aria-hidden="true">${favorites.includes(id)?"★":"☆"}</span></button></div>`;}
 function renderSidebar(filter=""){ const q=filter.trim().toLowerCase();
   const match=id=>!q||MODULES[id].ar.includes(q)||MODULES[id].en.toLowerCase().includes(q);
   $("sidebar").innerHTML=`
-   <div class="brand"><div class="logo">N</div><div><h1>NOVA Group</h1>
+   <div class="brand"><div class="logo" aria-hidden="true">N</div><div><h1>NOVA Group</h1>
      <p>${L("نظام إدارة الموارد البشرية","Enterprise HRMS")}</p></div></div>
    <div class="company-note">🏢 ${t("company")}</div>
    <input class="side-search" id="sideSearch" type="search" maxlength="100" placeholder="${t("searchModules")}"
@@ -1229,7 +1271,7 @@ function renderSidebar(filter=""){ const q=filter.trim().toLowerCase();
    ${GROUPS.map((g,gi)=>{const items=g.items.map(i=>i[0]).filter(match); if(!items.length)return "";
      return `<div class="group" data-group="${gi}">
        <button class="group-head" data-group-toggle="${gi}" aria-expanded="true">
-         <span>${L(g.ar,g.en)}</span><span class="chev">▾</span></button>
+         <span>${L(g.ar,g.en)}</span><span class="chev" aria-hidden="true">▾</span></button>
        <div class="group-items">${items.map(navRow).join("")}</div></div>`}).join("")}`;
   const s=$("sideSearch");
   s.addEventListener("input",()=>{const v=s.value,pos=s.selectionStart;renderSidebar(v);
@@ -1248,7 +1290,7 @@ function renderSidebar(filter=""){ const q=filter.trim().toLowerCase();
 }
 function renderRecent(){ $("recent").innerHTML = recent.length?
   `<span class="crumbs">${t("recent")}:</span>`+recent.slice(0,5).map(id=>
-   `<button class="chip" data-recent="${id}">${MODULES[id].ic} ${modName(id)}</button>`).join(""):"";
+   `<button class="chip" data-recent="${id}"><span aria-hidden="true">${MODULES[id].ic}</span> ${modName(id)}</button>`).join(""):"";
   document.querySelectorAll("[data-recent]").forEach(b=>b.onclick=()=>go(b.dataset.recent)); }
 function animateIn(){ if(reducedMotion||!window.gsap) return;
   gsap.fromTo("#view .card, #view .kpi",{y:14,opacity:0.35},{y:0,opacity:1,duration:.45,stagger:.05,ease:"power2.out",clearProps:"transform,opacity"});
@@ -1258,23 +1300,46 @@ function animateIn(){ if(reducedMotion||!window.gsap) return;
     gsap.to(obj,{v:target,duration:.8,ease:"power1.out",
       onUpdate:()=>{el.textContent=fmt(obj.v)+(suffix?" "+suffix:"")},
       onComplete:()=>{el.textContent=fmt(target)+(suffix?" "+suffix:"")}});}); }
-function go(id){ current=id;
+let navHistory=[];
+function go(id,fromHash){ if(!MODULES[id])id="dashboard";
+  if(current&&current!==id&&!fromHash)navHistory.push(current);
+  current=id;
+  try{history.replaceState(null,"","#"+id);}catch(e){}
   recent=[id,...recent.filter(r=>r!==id)].slice(0,6); persist();
   $("pageTitle").textContent=MODULES[id].ic+" "+modName(id);
   $("crumbs").textContent=L(MODULES[id].group.ar,MODULES[id].group.en)+" · NOVA Group";
   $("view").innerHTML=(VIEWS[id]||VIEWS.dashboard)(); showSkeleton();
   $("sidebar").classList.remove("open");
   renderSidebar(); renderRecent(); bindView(); animateIn(); if(window.renderHeader)renderHeader(); $("scrim").classList.remove("show");
+  const bb=$("backBtn"); if(bb){bb.classList.toggle("show",navHistory.length>0);
+    bb.setAttribute("aria-label",t("back"));}
+  document.querySelectorAll(".k-ic,.q-ic,.a-ic,.n-ic").forEach(el=>el.setAttribute("aria-hidden","true"));
   $("main").scrollTop=0; window.scrollTo(0,0); }
 
 /* ---------- modal ---------- */
-function openModal(html){$("modalBox").innerHTML=html;$("modalBack").classList.add("open");
+let lastFocus=null;
+function trapFocus(container,e){if(e.key!=="Tab")return;
+  const els=[...container.querySelectorAll("button,input,select,textarea,a[href],[tabindex]:not([tabindex='-1'])")]
+    .filter(el=>!el.disabled&&el.offsetParent!==null); if(!els.length)return;
+  const first=els[0],last=els[els.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}
+function openModal(html){lastFocus=document.activeElement;$("modalBox").innerHTML=html;
+  const h=$("modalBox").querySelector("h3"); if(h){h.id="modalTitle";$("modalBack").setAttribute("aria-labelledby","modalTitle");}
+  $("modalBack").classList.add("open");
   const f=$("modalBox").querySelector("input,select,textarea,button"); if(f)f.focus();}
-function closeModal(){$("modalBack").classList.remove("open");}
+function closeModal(){if(!$("modalBack").classList.contains("open"))return;
+  $("modalBack").classList.remove("open");if(lastFocus&&lastFocus.focus)lastFocus.focus();}
 $("modalBack").addEventListener("click",e=>{if(e.target.id==="modalBack")closeModal();});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();
+  if($("modalBack").classList.contains("open"))trapFocus($("modalBox"),e);
+  else if($("paletteBack").classList.contains("open"))trapFocus($("paletteBack"),e);});
 function field(id,label,inner){return `<div class="field" id="f-${id}"><label for="${id}">${label}</label>
-  ${inner}<div class="err" role="alert">${t("required")}</div></div>`;}
+  ${inner.replace('id="'+id+'"','id="'+id+'" aria-describedby="err-'+id+'" aria-invalid="false"')}
+  <div class="err" id="err-${id}" role="alert">${t("required")}</div></div>`;}
+function markInvalid(id){const f=$("f-"+id),i=$(id);if(f)f.classList.add("invalid");
+  if(i){i.setAttribute("aria-invalid","true");i.focus();
+    i.addEventListener("input",()=>{f.classList.remove("invalid");i.setAttribute("aria-invalid","false");},{once:true});}}
 function addTaskModal(){ openModal(`<h3>＋ ${t("addTask")}</h3>
   ${field("taskTitle",t("taskTitle"),`<input id="taskTitle" type="text" maxlength="200">`)}
   ${field("taskPri",t("priority"),`<select id="taskPri"><option value="high">${t("high")}</option>
@@ -1282,7 +1347,7 @@ function addTaskModal(){ openModal(`<h3>＋ ${t("addTask")}</h3>
   <div class="modal-actions"><button class="btn" onclick="closeModal()">${t("cancel")}</button>
   <button class="btn primary" id="taskSave">${t("save")}</button></div>`);
   $("taskSave").onclick=()=>{const v=$("taskTitle").value.trim().slice(0,200);
-    if(!v){$("f-taskTitle").classList.add("invalid");$("taskTitle").focus();return;}
+    if(!v){markInvalid("taskTitle");return;}
     state.tasks.unshift({id:"TSK-"+Date.now().toString().slice(-6),ar:v,en:v,
       priority:$("taskPri").value,due:new Date().toISOString().slice(0,10),done:false});
     audit("add task");persist();closeModal();toast(t("saved"));go("inbox");}; }
@@ -1296,7 +1361,7 @@ function addEmpModal(){ openModal(`<h3>＋ ${t("addEmployee")}</h3>
   <div class="modal-actions"><button class="btn" onclick="closeModal()">${t("cancel")}</button>
   <button class="btn primary" id="empSave">${t("save")}</button></div>`);
   $("empSave").onclick=()=>{const v=$("empName").value.trim().slice(0,100);
-    if(!v){$("f-empName").classList.add("invalid");$("empName").focus();return;}
+    if(!v){markInvalid("empName");return;}
     state.addedCount=(state.addedCount||0)+1;
     state.employees.unshift({code:"NV-"+(9000+state.addedCount),name:v,dept:$("empDeptF").value,
       title:$("empTitle").value.trim().slice(0,100)||"Specialist",grade:6,salary:9000,saudi:$("empNat").value==="1",
@@ -1389,6 +1454,9 @@ function notifItems(){const k=kpis();const items=[];
 function renderHeader(){
   const items=notifItems(),total=items.length;
   const dot=$("notifDot"); if(dot){dot.hidden=!total;dot.textContent=fmt(total);}
+  if($("notifBtn"))$("notifBtn").setAttribute("aria-label",
+    L("الإشعارات","Notifications")+(total?" ("+fmt(total)+")":""));
+  if($("notifPanel"))$("notifPanel").setAttribute("aria-label",L("الإشعارات","Notifications"));
   const r=ROLES.find(x=>x.id===role);
   if($("profileRole"))$("profileRole").textContent=r?L(r.ar,r.en):"";
   if($("searchLabel"))$("searchLabel").textContent=L("بحث سريع…","Quick search…");
@@ -1407,8 +1475,10 @@ $("notifBtn").onclick=e=>{e.stopPropagation();renderHeader();
   $("notifBtn").setAttribute("aria-expanded",String(open));};
 document.addEventListener("click",e=>{if(!$("notifPanel").contains(e.target))closePanels();});
 $("collapseBtn").onclick=()=>{uiPrefs.collapsed=!document.body.classList.contains("nav-collapsed");
-  document.body.classList.toggle("nav-collapsed",uiPrefs.collapsed);saveUiPrefs();renderHeader();};
-$("scrim").onclick=()=>{$("sidebar").classList.remove("open");$("scrim").classList.remove("show");};
+  document.body.classList.toggle("nav-collapsed",uiPrefs.collapsed);saveUiPrefs();renderHeader();
+  $("collapseBtn").setAttribute("aria-expanded",String(!uiPrefs.collapsed));};
+$("scrim").onclick=()=>{$("sidebar").classList.remove("open");$("scrim").classList.remove("show");
+  $("menuBtn").setAttribute("aria-expanded","false");};
 
 /* command palette (Ctrl/Cmd+K) */
 let paletteSel=0,paletteResults=[];
@@ -1420,16 +1490,17 @@ function paletteSearch(q){q=(q||"").trim().toLowerCase();
 function renderPalette(){const q=$("paletteInput").value;
   paletteResults=paletteSearch(q);paletteSel=Math.min(paletteSel,Math.max(paletteResults.length-1,0));
   $("paletteList").innerHTML=paletteResults.length?paletteResults.map((r,i)=>
-    `<button class="palette-item ${i===paletteSel?"sel":""}" data-pal="${i}">
-      <span class="ic">${r.ic}</span><span><b>${esc(r.b)}</b><small>${esc(r.s)}</small></span></button>`).join("")
+    `<button class="palette-item ${i===paletteSel?"sel":""}" data-pal="${i}" role="option" aria-selected="${i===paletteSel}">
+      <span class="ic" aria-hidden="true">${r.ic}</span><span><b>${esc(r.b)}</b><small>${esc(r.s)}</small></span></button>`).join("")
     :emptyState("🔍",L("لا نتائج","No results"),L("جرّبي كلمة أخرى.","Try another word."));
   $("paletteFoot").innerHTML=`<span>↑↓ ${L("تنقل","navigate")}</span><span>Enter ${L("فتح","open")}</span><span>Esc ${L("إغلاق","close")}</span>`;
   document.querySelectorAll("[data-pal]").forEach(b=>b.onclick=()=>choosePalette(+b.dataset.pal));}
 function choosePalette(i){const r=paletteResults[i];if(!r)return;closePalette();go(r.id);}
-function openPalette(){$("paletteBack").classList.add("open");$("paletteInput").value="";
+function openPalette(){lastFocus=document.activeElement;$("paletteBack").classList.add("open");$("paletteInput").value="";
   $("paletteInput").placeholder=L("ابحثي عن وحدة أو موظف…","Search modules or employees…");
   paletteSel=0;renderPalette();setTimeout(()=>$("paletteInput").focus(),30);}
-function closePalette(){$("paletteBack").classList.remove("open");}
+function closePalette(){if(!$("paletteBack").classList.contains("open"))return;
+  $("paletteBack").classList.remove("open");if(lastFocus&&lastFocus.focus)lastFocus.focus();}
 $("paletteBtn").onclick=openPalette;
 $("paletteBack").addEventListener("click",e=>{if(e.target.id==="paletteBack")closePalette();});
 $("paletteInput").addEventListener("input",()=>{paletteSel=0;renderPalette();});
@@ -1451,15 +1522,28 @@ function applyLang(){ document.documentElement.lang=lang;
   document.documentElement.dir=lang==="ar"?"rtl":"ltr";
   $("langBtn").textContent=lang==="ar"?"English":"العربية";
   $("skipLink").textContent=L("تخطَّ إلى المحتوى","Skip to content");
-  document.querySelector("[data-i18n='menu']").textContent=t("menu");
-  document.querySelector("[data-i18n='role']").textContent=t("role");
+  const roleLbl=document.querySelector("[data-i18n='role']"); if(roleLbl)roleLbl.textContent=t("role");
+  $("menuBtn").setAttribute("aria-label",t("menu"));
+  $("collapseBtn").setAttribute("aria-label",L("طي التنقل","Collapse navigation"));
+  $("collapseBtn").setAttribute("aria-expanded",String(!document.body.classList.contains("nav-collapsed")));
+  $("sidebar").setAttribute("aria-label",L("التنقل الرئيسي","Main navigation"));
+  $("crumbs").setAttribute("aria-label",L("مسار التنقل","Breadcrumb"));
+  $("paletteBtn").setAttribute("aria-label",L("بحث سريع","Quick search"));
+  $("langBtn").setAttribute("aria-label",L("Switch to English","التبديل إلى العربية"));
+  const pl=$("paletteLabel"); if(pl)pl.textContent=L("بحث سريع","Quick search");
+  const pal=document.querySelector(".palette"); if(pal)pal.setAttribute("aria-label",L("بحث سريع","Quick search"));
+  const plist=$("paletteList"); if(plist)plist.setAttribute("aria-label",L("نتائج البحث","Search results"));
   $("roleSel").innerHTML=ROLES.map(r=>`<option value="${r.id}" ${r.id===role?"selected":""}>${L(r.ar,r.en)}</option>`).join("");
   $("dataLabel").textContent=t("dataLabel");
   $("footer").textContent=t("footer"); if(window.renderHeader)renderHeader(); }
 $("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";persist();applyLang();go(current);};
 $("roleSel").onchange=e=>{role=e.target.value;audit("role → "+role);persist();go(current);};
-$("menuBtn").onclick=()=>{const o=$("sidebar").classList.toggle("open");$("scrim").classList.toggle("show",o);};
-applyLang(); go("dashboard");
+$("menuBtn").onclick=()=>{const o=$("sidebar").classList.toggle("open");$("scrim").classList.toggle("show",o);
+  $("menuBtn").setAttribute("aria-expanded",String(o));};
+$("backBtn").onclick=()=>{const prev=navHistory.pop();if(prev)go(prev,true);};
+window.addEventListener("hashchange",()=>{const id=location.hash.slice(1);
+  if(MODULES[id]&&id!==current)go(id,true);});
+applyLang(); go(MODULES[location.hash.slice(1)]?location.hash.slice(1):"dashboard",true);
 </script>
 </body>
 </html>
