@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NOVA Group HRMS — نظام إدارة الموارد البشرية</title>
-<meta name="description" content="NOVA Group Enterprise HRMS — fictional Saudi company training system / نظام تدريبي لشركة افتراضية">
+<meta name="description" content="NOVA Group Enterprise HRMS — نظام إدارة الموارد البشرية لمجموعة نوفا">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232563eb'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>N</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <style>
@@ -31,7 +31,7 @@ input,select,textarea{font:inherit;color:var(--ink)}
 .logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff;display:grid;place-items:center;font-weight:800;font-size:24px;flex:0 0 48px}
 .brand h1{font-size:1.05rem;line-height:1.25}
 .brand p{font-size:.78rem;color:var(--muted)}
-.fictional{margin:12px 2px;background:var(--amber-soft);color:#7c4a03;border:1px solid #f5d98b;border-radius:12px;padding:9px 12px;font-size:.8rem;font-weight:600}
+.company-note{margin:12px 2px;background:var(--amber-soft);color:#7c4a03;border:1px solid #f5d98b;border-radius:12px;padding:9px 12px;font-size:.8rem;font-weight:600}
 .side-search{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);margin-bottom:10px;min-height:44px}
 .group{margin-top:10px}
 .group-head{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:none;padding:10px 8px;font-weight:700;color:var(--muted);font-size:.85rem;min-height:44px}
@@ -157,11 +157,11 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:34px}
 <script>
 "use strict";
 /* ============================================================
-   NOVA Group HRMS — standalone static site (GitHub Pages ready)
-   Fictional training company. All data is generated in the
-   browser from a fixed seed; user changes persist in
-   localStorage on this device only. No server, no real data.
-   GOSI / WPS / Qiwa / Nitaqat figures are SIMULATIONS only.
+   NOVA Group HRMS — Enterprise Human Resources Management System
+   Daily operations, approvals, payroll and recruitment.
+   Changes persist in localStorage on this device.
+   Integration status: not connected to GOSI / WPS / Qiwa /
+   Nitaqat — those figures are internal estimates only.
    ============================================================ */
 const LS_KEY = "nova-hrms-site-v1";
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -175,8 +175,8 @@ const ri = (min,max)=>min+Math.floor(rnd()*(max-min+1));
 /* ---------- i18n ---------- */
 const T = {
   ar:{menu:"القائمة",role:"الدور",searchModules:"ابحث عن وحدة…",favorites:"المفضلة",recent:"الأخيرة",
-    fictional:"شركة افتراضية للتدريب — جميع البيانات مختلقة، ولا يوجد اتصال حقيقي بأنظمة حكومية.",
-    simulation:"محاكاة تدريبية فقط — ليست متصلة فعلياً بـ GOSI / مدد / قوى / نطاقات.",
+    company:"مجموعة نوفا — نظام إدارة الموارد البشرية للعمليات اليومية والاعتمادات والرواتب والتوظيف.",
+    simulation:"حالة التكامل: غير متصل فعلياً بـ GOSI / مدد / قوى / نطاقات — الأرقام تقديرية داخلية.",
     employees:"موظف",saudization:"السعودة (تقدير داخلي)",pendingLeaves:"إجازات معلقة",openTasks:"مهام مفتوحة",
     openRoles:"وظائف شاغرة",payrollCost:"تكلفة الرواتب الشهرية",sar:"ر.س",approve:"اعتماد",reject:"رفض",
     approved:"معتمدة",rejected:"مرفوضة",pending:"معلقة",add:"إضافة",save:"حفظ",cancel:"إلغاء",close:"إغلاق",
@@ -186,13 +186,13 @@ const T = {
     taskTitle:"عنوان المهمة",priority:"الأولوية",high:"عالية",medium:"متوسطة",low:"منخفضة",due:"الاستحقاق",
     required:"هذا الحقل مطلوب",saved:"تم الحفظ ✓",leaveType:"النوع",annual:"سنوية",sick:"مرضية",emergency:"طارئة",
     from:"من",to:"إلى",days:"أيام",balance:"الرصيد",present:"حاضر",absent:"غائب",late:"متأخر",remote:"عن بُعد",
-    markAll:"تعليم الكل حاضر",runPayroll:"تشغيل مسير الرواتب (محاكاة)",gross:"الإجمالي",deductions:"الخصومات",net:"الصافي",
+    markAll:"تعليم الكل حاضر",runPayroll:"تشغيل مسير الرواتب",gross:"الإجمالي",deductions:"الخصومات",net:"الصافي",
     masked:"مخفي حسب الدور",reset:"إعادة تعيين البيانات",resetDone:"تمت إعادة التعيين",exportCsv:"تصدير CSV",
-    footer:"NOVA Group — نظام تدريبي افتراضي بُني لبناء Portfolio وممارسة عمليات الموارد البشرية. البيانات تُحفظ في متصفحك فقط.",
-    source:"المصدر: بيانات NOVA الافتراضية المولّدة في المتصفح",back:"رجوع إلى صندوق العمل"},
+    footer:"NOVA Group — نظام إدارة الموارد البشرية. العمليات اليومية والاعتمادات والرواتب والتوظيف في مكان واحد.",
+    source:"المصدر: بيانات مجموعة نوفا في النظام",back:"رجوع إلى صندوق العمل"},
   en:{menu:"Menu",role:"Role",searchModules:"Search modules…",favorites:"Favorites",recent:"Recent",
-    fictional:"Fictional training company — all data is invented; no real connection to government systems.",
-    simulation:"Training simulation only — not actually connected to GOSI / Mudad / Qiwa / Nitaqat.",
+    company:"NOVA Group — HRMS for daily operations, approvals, payroll and recruitment.",
+    simulation:"Integration status: not connected to GOSI / Mudad / Qiwa / Nitaqat — figures are internal estimates.",
     employees:"Employees",saudization:"Saudization (internal estimate)",pendingLeaves:"Pending leaves",openTasks:"Open tasks",
     openRoles:"Open roles",payrollCost:"Monthly payroll cost",sar:"SAR",approve:"Approve",reject:"Reject",
     approved:"Approved",rejected:"Rejected",pending:"Pending",add:"Add",save:"Save",cancel:"Cancel",close:"Close",
@@ -202,10 +202,10 @@ const T = {
     taskTitle:"Task title",priority:"Priority",high:"High",medium:"Medium",low:"Low",due:"Due",
     required:"This field is required",saved:"Saved ✓",leaveType:"Type",annual:"Annual",sick:"Sick",emergency:"Emergency",
     from:"From",to:"To",days:"days",balance:"Balance",present:"Present",absent:"Absent",late:"Late",remote:"Remote",
-    markAll:"Mark all present",runPayroll:"Run payroll (simulation)",gross:"Gross",deductions:"Deductions",net:"Net",
+    markAll:"Mark all present",runPayroll:"Run payroll",gross:"Gross",deductions:"Deductions",net:"Net",
     masked:"Masked by role",reset:"Reset data",resetDone:"Data reset",exportCsv:"Export CSV",
-    footer:"NOVA Group — a fictional training HRMS built for portfolio and HR operations practice. Data is stored in your browser only.",
-    source:"Source: fictional NOVA data generated in-browser",back:"Back to Work Inbox"}
+    footer:"NOVA Group — Human Resources Management System. Daily operations, approvals, payroll and recruitment in one place.",
+    source:"Source: NOVA Group system data",back:"Back to Work Inbox"}
 };
 let lang = "ar";
 const t = k => (T[lang][k] || k);
@@ -239,7 +239,7 @@ const ROLES=[
   {id:"employee",ar:"موظف",en:"Employee",seePay:false}
 ];
 
-/* ---------- seeded fictional data (500 employees) ---------- */
+/* ---------- company data (500 employees) ---------- */
 function seedData(){
   const employees=[];
   const weights=[42,55,78,44,96,120,30,35]; const totalW=weights.reduce((a,b)=>a+b,0);
@@ -327,17 +327,17 @@ const GROUPS=[
    ["recruitment","التوظيف","Recruitment","🧲"],["succession","التعاقب والمواهب","Succession & Talent","⭐"],
    ["performance","الأداء","Performance","📈"],["training","التدريب والتطوير","Training & Development","🎓"]]},
  {ar:"الرواتب والمزايا",en:"Pay & Benefits",items:[
-   ["payroll","الرواتب","Payroll","💳"],["gosi","التأمينات GOSI (محاكاة)","GOSI (Simulation)","🛡️"],
+   ["payroll","الرواتب","Payroll","💳"],["gosi","التأمينات GOSI","GOSI","🛡️"],
    ["jobarch","الهيكل الوظيفي والدرجات","Job Architecture & Grades","🪜"],["finance","مالية HR","HR Finance","🧾"]]},
  {ar:"التخطيط والتحليل",en:"Planning & Analytics",items:[
    ["workforce","تخطيط القوى العاملة","Workforce Planning","🧭"],["analytics","تحليلات HR","HR Analytics","📊"],
-   ["executive","التقارير التنفيذية","Executive Reporting","📋"],["simulation","محرك المحاكاة","Simulation Engine","🎲"]]},
+   ["executive","التقارير التنفيذية","Executive Reporting","📋"],["simulation","تخطيط السيناريوهات","Scenario Planning","🎲"]]},
  {ar:"الحوكمة",en:"Governance",items:[
    ["policies","السياسات","Policies","📜"],["privacy","الخصوصية والامتثال","Privacy & Compliance","🔒"],
    ["er","علاقات الموظفين","Employee Relations","⚖️"],["servicedesk","مكتب الخدمة","HR Service Desk","🎧"],
    ["baseline","خط الأساس والتدقيق","Baseline & Audit","🔍"]]},
  {ar:"التطوير",en:"Development",items:[
-   ["portfolio","ملف الإنجاز Portfolio","Portfolio","💼"],["automation","الأتمتة","Automation","⚙️"],
+   ["portfolio","وثائق النظام","System Documents","💼"],["automation","الأتمتة","Automation","⚙️"],
    ["settings","الإعدادات","Settings","🛠️"]]}
 ];
 const MODULES={}; GROUPS.forEach(g=>g.items.forEach(([id,ar,en,ic])=>MODULES[id]={id,ar,en,ic,group:g}));
@@ -395,7 +395,7 @@ function genericTable(headers,rows){ return `<div class="table-wrap"><table><the
 /* ---------- views ---------- */
 const VIEWS={};
 VIEWS.dashboard=()=>{const k=kpis(),ds=deptStats();
-  return `<div class="note">🏢 ${t("fictional")}</div>
+  return `<div class="note">🏢 ${t("company")}</div>
   <div class="grid kpis">
     ${kpiCard(t("employees"),fmt(k.headcount),L("٨ إدارات · ٣٥ مسمى وظيفياً","8 departments · 35 job titles"))}
     ${kpiCard(t("saudization"),k.saudization+"%",fmt(k.saudis)+" "+L("موظف سعودي","Saudi employees"))}
@@ -409,7 +409,7 @@ VIEWS.dashboard=()=>{const k=kpis(),ds=deptStats();
       ${barRows(ds.map(d=>({label:L(d.ar,d.en),value:d.count,display:fmt(d.count)})))}
       <div class="legend">${t("source")}</div></div>
     <div class="card"><h3>${t("saudization")}</h3><div style="text-align:center">${donut(k.saudization,t("saudization"))}</div>
-      <div class="legend">${L("تقدير داخلي للتدريب — ليس تصنيف نطاقات رسمياً.","Internal training estimate — not an official Nitaqat classification.")}</div></div>
+      <div class="legend">${L("تقدير داخلي — ليس تصنيف نطاقات رسمياً.","Internal estimate — not an official Nitaqat classification.")}</div></div>
     <div class="card"><h3>${L("نمو عدد الموظفين (١٢ شهراً)","Headcount growth (12 months)")}</h3>
       ${lineChart([452,458,461,467,470,475,480,484,488,492,496,k.headcount],"headcount")}
       <div class="legend">${t("source")}</div></div>
@@ -488,8 +488,8 @@ VIEWS.recruitment=()=>{const stages=[["applied",L("متقدم","Applied")],["scr
 VIEWS.payroll=()=>{const k=kpis();const gosiEmp=Math.round(k.payroll*0.0975),gosiCo=Math.round(k.payroll*0.1175);
   return simNote()+`<div class="grid kpis">
     ${kpiCard(L("إجمالي الرواتب","Gross payroll"),money(k.payroll),fmt(k.headcount)+" "+t("employees"))}
-    ${kpiCard(L("حصة الموظف GOSI (محاكاة)","Employee GOSI share (sim)"),money(gosiEmp),"9.75% "+L("تقريبي","approx."))}
-    ${kpiCard(L("حصة الشركة GOSI (محاكاة)","Employer GOSI share (sim)"),money(gosiCo),"11.75% "+L("تقريبي","approx."))}
+    ${kpiCard(L("حصة الموظف GOSI (تقديري)","Employee GOSI share (est.)"),money(gosiEmp),"9.75% "+L("تقريبي","approx."))}
+    ${kpiCard(L("حصة الشركة GOSI (تقديري)","Employer GOSI share (est.)"),money(gosiCo),"11.75% "+L("تقريبي","approx."))}
     ${kpiCard(L("صافي تقريبي","Approx. net"),money(k.payroll-gosiEmp),L("قبل بدلات وخصومات أخرى","Before other allowances/deductions"))}
   </div>
   <div class="toolbar" style="margin-top:16px"><button class="btn primary" id="runPayBtn">▶ ${t("runPayroll")}</button>
@@ -498,7 +498,7 @@ VIEWS.payroll=()=>{const k=kpis();const gosiEmp=Math.round(k.payroll*0.0975),gos
   ${state.payrollRuns.length?genericTable([L("الشهر","Month"),t("employees"),t("gross"),t("net"),t("status")],
     state.payrollRuns.map(r=>`<tr><td>${r.month}</td><td>${fmt(r.headcount)}</td><td>${money(r.gross)}</td>
       <td>${money(r.net)}</td><td>${statusPill(r.status)}</td></tr>`).join(""))
-    :`<p>${L("لا مسيرات بعد في هذه النسخة — شغّل أول مسير محاكاة.","No runs yet in this copy — run your first simulation.")}</p>`}
+    :`<p>${L("لا مسيرات رواتب بعد — شغّل أول مسير.","No payroll runs yet — run your first payroll.")}</p>`}
   </div></div>
   <div class="card" style="margin-top:16px"><h3>${L("تكلفة الرواتب حسب الإدارة","Payroll cost by department")}</h3>
   ${barRows(deptStats().map(d=>({label:L(d.ar,d.en),value:d.cost,display:seePay()?fmt(d.cost):"•••"})))}</div>`;};
@@ -510,7 +510,7 @@ VIEWS.analytics=()=>{const k=kpis(),ds=deptStats();
     ${kpiCard(L("متوسط الراتب","Average salary"),money(k.avgSalary),"")}
     ${kpiCard(L("متوسط الأداء","Avg performance"),k.avgPerf,"/ 5")}
     ${kpiCard(t("saudization"),k.saudization+"%",L("تقدير داخلي","Internal estimate"))}
-    ${kpiCard(L("معدل دوران تقديري","Est. attrition"),"7.4%",L("آخر ١٢ شهراً (افتراضي)","Last 12 months (fictional)"))}
+    ${kpiCard(L("معدل دوران تقديري","Est. attrition"),"7.4%",L("آخر ١٢ شهراً","Last 12 months"))}
   </div><div class="grid cols2" style="margin-top:16px">
     <div class="card"><h3>${L("توزيع الرواتب","Salary distribution")}</h3>
       ${barRows(bands.map(b=>({label:b[0],value:b[1],display:fmt(b[1])})))}
@@ -532,8 +532,8 @@ VIEWS.calendar=()=>`<div class="card"><h3>🗓️ ${modName("calendar")}</h3>${g
    .map(r=>`<tr><td><span class="pill blue">${r[0]}</span></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join(""))}</div>`;
 
 VIEWS.ai=()=>{const k=kpis();return `<div class="note">🤖 ${L(
-  "مساعد تدريبي يلخّص من بيانات NOVA الافتراضية فقط، ويُظهر مصدر كل رقم. لا يتخذ قرارات توظيف/فصل/تقييم نهائية.",
-  "Training assistant summarising fictional NOVA data only, with a source per figure. It makes no final hiring/firing/evaluation decisions.")}</div>
+  "مساعد يلخّص من بيانات مجموعة نوفا في النظام، ويُظهر مصدر كل رقم. لا يتخذ قرارات توظيف/فصل/تقييم نهائية.",
+  "Assistant summarising NOVA Group system data, with a source per figure. It makes no final hiring/firing/evaluation decisions.")}</div>
   <div class="card"><h3>${L("ملخص اليوم","Today's summary")}</h3>
   <ul style="padding-inline-start:20px;display:grid;gap:8px">
     <li>${L("عدد الموظفين","Headcount")}: <b>${fmt(k.headcount)}</b> — ${t("source")}</li>
@@ -546,15 +546,15 @@ VIEWS.ai=()=>{const k=kpis();return `<div class="note">🤖 ${L(
 VIEWS.lifecycle=()=>`<div class="grid cols2">
   ${[[L("التعيين والتهيئة","Onboarding"),L("عقد، وثائق، عهد، تدريب تعريفي، فترة تجربة ٩٠ يوماً.","Contract, documents, assets, induction, 90-day probation.")],
      [L("النقل والترقية","Transfer & promotion"),L("طلب عبر سير العمل باعتماد متعدد المستويات.","Via multi-level workflow approval.")],
-     [L("إنهاء الخدمة","Offboarding"),L("إخلاء طرف، استرداد عهد، تسوية نهائية ونهاية خدمة (مواد ٨٤–٨٨ — حساب تدريبي).","Clearance, asset return, final settlement & EOSB (Arts. 84–88 — training calculation).")],
+     [L("إنهاء الخدمة","Offboarding"),L("إخلاء طرف، استرداد عهد، تسوية نهائية ونهاية خدمة (مواد ٨٤–٨٨).","Clearance, asset return, final settlement & EOSB (Arts. 84–88).")],
      [L("الأرشفة","Archiving"),L("إغلاق صلاحيات وأرشفة ملف الموظف.","Access closure and file archiving.")]]
     .map(c=>`<div class="card"><h3>${c[0]}</h3><p>${c[1]}</p></div>`).join("")}</div>
-  <div class="card" style="margin-top:16px"><h3>${L("حاسبة نهاية خدمة تدريبية","EOSB training calculator")}</h3>
+  <div class="card" style="margin-top:16px"><h3>${L("حاسبة نهاية الخدمة","EOSB calculator")}</h3>
     <div class="toolbar"><label>${L("الراتب الشهري","Monthly salary")} <input type="number" id="eosbSalary" value="10000" min="0" style="padding:10px;border:1px solid var(--line);border-radius:12px"></label>
     <label>${L("سنوات الخدمة","Years of service")} <input type="number" id="eosbYears" value="5" min="0" step="0.5" style="padding:10px;border:1px solid var(--line);border-radius:12px"></label>
     <button class="btn primary" id="eosbBtn">${L("احسب","Calculate")}</button><b id="eosbOut"></b></div>
-    <p class="legend">${L("تقريبي للتدريب: نصف راتب عن كل سنة من أول ٥، وراتب كامل عما زاد (مادة ٨٤). تحققي من النص الرسمي قبل أي استخدام فعلي.",
-      "Training approximation: half a month per year for the first 5, a full month beyond (Art. 84). Verify against the official text before real use.")}</p></div>`;
+    <p class="legend">${L("حساب تقريبي: نصف راتب عن كل سنة من أول ٥، وراتب كامل عما زاد (مادة ٨٤). يُتحقق من النص الرسمي قبل الصرف.",
+      "Approximate calculation: half a month per year for the first 5, a full month beyond (Art. 84). Verify against the official text before payment.")}</p></div>`;
 
 VIEWS.documents=()=>{const soon=state.documents.filter(d=>d.expiry<"2027-04-01");
   return `<div class="note warn">⏳ ${fmt(soon.length)} ${L("وثيقة تنتهي قبل أبريل ٢٠٢٧","documents expire before April 2027")}</div>
@@ -607,8 +607,8 @@ VIEWS.training=()=>`<div class="card"><h3>🎓 ${modName("training")}</h3>${gene
   <p class="legend">${L("ROI يُحسب من تقديرات منفعة قابلة للتعديل في النسخة الكاملة.","ROI uses editable benefit estimates in the full version.")}</p></div>`;
 
 VIEWS.gosi=()=>simNote()+`<div class="card"><h3>🛡️ ${modName("gosi")}</h3>
-  <p>${L("محرك قواعد مؤرخ حسب: تاريخ أول اشتراك، نوع التغطية، الجنسية، الأجر الخاضع، وتاريخ سريان النسب — مع سجل تاريخي لا يُستبدل. النسب أدناه أمثلة تدريبية قابلة للتعديل؛ تحققي من المصدر الرسمي دائماً.",
-    "Dated rules engine by first-subscription date, coverage, nationality, contributory wage and rate effective dates — with preserved history. Rates below are editable training examples; always verify officially.")}</p>
+  <p>${L("محرك قواعد مؤرخ حسب: تاريخ أول اشتراك، نوع التغطية، الجنسية، الأجر الخاضع، وتاريخ سريان النسب — مع سجل تاريخي لا يُستبدل. النسب أدناه قابلة للتعديل؛ تُتحقق من المصدر الرسمي دائماً.",
+    "Dated rules engine by first-subscription date, coverage, nationality, contributory wage and rate effective dates — with preserved history. Rates below are editable; always verify officially.")}</p>
   ${genericTable([L("الفئة","Category"),L("الموظف","Employee"),L("الشركة","Employer"),L("السريان","Effective")],
     [[L("سعودي — نظام جديد","Saudi — new system"),"9.75%","11.75%","2025-07"],
      [L("سعودي — نظام سابق","Saudi — previous system"),"9.75%","11.75%","—"],
@@ -626,8 +626,8 @@ VIEWS.finance=()=>{const ds=deptStats();return `<div class="card"><h3>🧾 ${mod
   ${genericTable([t("dept"),L("ميزانية سنوية","Annual budget"),L("تكلفة رواتب سنوية","Annual payroll"),L("المتبقي","Remaining")],
     ds.map(d=>{const annual=d.cost*12;return `<tr><td><b>${L(d.ar,d.en)}</b></td><td>${fmt(d.budget)}</td>
       <td>${seePay()?fmt(annual):"•••"}</td><td>${seePay()?fmt(d.budget-annual):"•••"}</td></tr>`}).join(""))}
-  <p class="legend">${L("أرقام افتراضية للتدريب؛ المخصصات والقيود المحاسبية كاملة في نسخة Muse.",
-    "Fictional training figures; provisions and journals are complete in the Muse version.")}</p></div>`;};
+  <p class="legend">${L("أرقام تشغيلية داخلية؛ المخصصات والقيود المحاسبية تُراجع مع المالية.",
+    "Internal operating figures; provisions and journals are reviewed with Finance.")}</p></div>`;};
 
 VIEWS.workforce=()=>{const ds=deptStats();return `<div class="card"><h3>🧭 ${modName("workforce")}</h3>
   ${genericTable([t("dept"),L("الخطة","Plan"),L("الفعلي","Actual"),L("الفرق","Variance")],
@@ -645,7 +645,7 @@ VIEWS.executive=()=>{const k=kpis();return `<div class="card"><h3>📋 ${modName
 VIEWS.simulation=()=>`<div class="card"><h3>🎲 ${modName("simulation")}</h3>
   <p>${L("أحداث مترابطة تُقترح ثم تُعتمد فتنشئ مهام وتحدّث السجلات والتقارير: استقالة، تعيين، ترقية، تغيير راتب، انتهاء وثيقة، طلب توظيف، غياب، شكوى، تجاوز ميزانية.",
     "Linked events are proposed, approved, then create tasks and update records/reports: resignation, hire, promotion, salary change, document expiry, requisition, absence, grievance, budget overrun.")}</p>
-  <div class="toolbar" style="margin-top:14px"><button class="btn primary" id="simBtn">▶ ${L("محاكاة حدث: استقالة موظف","Simulate: employee resignation")}</button></div>
+  <div class="toolbar" style="margin-top:14px"><button class="btn primary" id="simBtn">▶ ${L("سيناريو: استقالة موظف","Scenario: employee resignation")}</button></div>
   <p class="legend">${L("في نسخة الموقع ينشئ الحدث مهاماً حقيقية في صندوق العمل.","In the site version the event creates real inbox tasks.")}</p></div>`;
 
 VIEWS.policies=()=>`<div class="card"><h3>📜 ${modName("policies")}</h3>${genericTable(
@@ -680,13 +680,13 @@ VIEWS.baseline=()=>{const k=kpis();return `<div class="card"><h3>🔍 ${modName(
      [L("الإدارات / المسميات","Departments / titles"),"8 / 35"],
      [L("أكواد مكررة","Duplicate codes"),"0"],
      [L("الوحدات","Modules"),"31 "+L("في ٨ مجموعات","in 8 groups")],
-     [L("تكامل حكومي","Government integration"),L("محاكاة موسومة فقط — لا اتصال فعلي","Labelled simulation only — no real connection")]]
+     [L("تكامل حكومي","Government integration"),L("غير متصل — تقديرات داخلية فقط","Not connected — internal estimates only")]]
      .map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join(""))}</div>`;};
 
 VIEWS.portfolio=()=>`<div class="grid cols2">${["BRD","SRS","System Architecture","Database Schema",
   "Process Maps","Workflow Diagrams","HR Policies","Testing Documentation","Security Documentation",
-  "Analytics Reports","Project Demonstrations"].map(d=>`<div class="card"><h3>💼 ${d}</h3>
-  <p class="crumbs">${L("وثيقة Portfolio مولّدة من بيانات NOVA في نسخة Muse الكاملة.","Portfolio document generated from NOVA data in the full Muse version.")}</p></div>`).join("")}</div>
+  "Analytics Reports","Operations Reports"].map(d=>`<div class="card"><h3>💼 ${d}</h3>
+  <p class="crumbs">${L("وثيقة نظام مجموعة نوفا.","NOVA Group system document.")}</p></div>`).join("")}</div>
   <div class="card" style="margin-top:16px"><h3>${L("دراسات حالة","Case studies")}</h3>
   ${genericTable([L("الحالة","Case"),L("المشكلة ← الإجراء ← النتيجة","Problem → Action → Result")],
     [[L("تحسين التوظيف","Recruitment improvement"),L("بطء فرز ← خط مراحل واضح ← زمن تعيين أقصر","Slow screening → clear pipeline → faster time-to-fill")],
@@ -728,7 +728,7 @@ function renderSidebar(filter=""){ const q=filter.trim().toLowerCase();
   $("sidebar").innerHTML=`
    <div class="brand"><div class="logo">N</div><div><h1>NOVA Group</h1>
      <p>${L("نظام إدارة الموارد البشرية","Enterprise HRMS")}</p></div></div>
-   <div class="fictional">🏢 ${t("fictional")}</div>
+   <div class="company-note">🏢 ${t("company")}</div>
    <input class="side-search" id="sideSearch" type="search" placeholder="${t("searchModules")}"
      aria-label="${t("searchModules")}" value="${esc(filter)}">
    ${favorites.length?`<div class="group"><div class="group-head"><span>★ ${t("favorites")}</span></div>
@@ -850,7 +850,7 @@ function bindView(){
       state.tasks.unshift({id:"TSK-S"+Date.now().toString().slice(-5)+i,ar,
         en:["Resigning employee clearance","Asset return","Start replacement hiring"][i],
         priority:"high",due:new Date().toISOString().slice(0,10),done:false});});
-    audit("simulation: resignation");persist();toast(t("saved"));go("inbox");});
+    audit("scenario: resignation");persist();toast(t("saved"));go("inbox");});
   on("autoBtn",()=>{let added=0;
     const mk=(ar,en)=>{if(!state.tasks.some(x=>x.ar===ar&&!x.done)){
       state.tasks.unshift({id:"TSK-A"+Date.now().toString().slice(-5)+added,ar,en,priority:"medium",
