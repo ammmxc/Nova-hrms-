@@ -940,10 +940,12 @@ VIEWS.employees=()=>`<div class="toolbar">
     <button class="btn primary" id="addEmpBtn">＋ ${t("addEmployee")}</button>
     <button class="btn" id="csvBtn">⬇ ${t("exportCsv")}</button></div>
   <div class="card"><div class="crumbs" id="empCount"></div><div id="empWrap"></div></div>`;
-function renderEmployees(){ const q=(document.getElementById("empSearch").value||"").trim().toLowerCase();
-  const dep=document.getElementById("empDept").value;
-  const rows=state.employees.filter(e=>(!dep||e.dept===dep)&&
-    (!q||e.name.toLowerCase().includes(q)||e.code.toLowerCase().includes(q)||e.title.toLowerCase().includes(q)));
+function filteredEmployees(){ const qEl=document.getElementById("empSearch"),dEl=document.getElementById("empDept");
+  const q=((qEl&&qEl.value)||"").trim().toLowerCase();
+  const dep=(dEl&&dEl.value)||"";
+  return state.employees.filter(e=>(!dep||e.dept===dep)&&
+    (!q||e.name.toLowerCase().includes(q)||e.code.toLowerCase().includes(q)||e.title.toLowerCase().includes(q)));}
+function renderEmployees(){ const rows=filteredEmployees();
   document.getElementById("empCount").textContent=fmt(rows.length)+" "+t("employees");
   if(!rows.length){document.getElementById("empWrap").innerHTML=
     emptyState("🔍",L("لا نتائج مطابقة","No matching results"),L("جرّبي كلمة بحث أو إدارة مختلفة.","Try a different search term or department."));return;}
@@ -1635,7 +1637,9 @@ bindView=function(){_bindView();
     audit("export analytics CSV");persist();};
   /* leave approve/reject in leave view also validated */
   document.querySelectorAll("[data-leave-ok]").forEach(b=>b.onclick=()=>decideLeave(b.dataset.leaveOk,true,b));
-  document.querySelectorAll("[data-leave-no]").forEach(b=>b.onclick=()=>decideLeave(b.dataset.leaveNo,false,b));
+  document.querySelectorAll("[data-leave-no]").forEach(b=>b.onclick=()=>{
+    const reason=prompt(L("سبب الرفض:","Rejection reason:"));if(reason===null)return;
+    decideLeave(b.dataset.leaveNo,false,b,reason.trim());});
 };
 window.__QA={decideLeave,leaveConflict,setDept:v=>{analyticsDept=v;},getDept:()=>analyticsDept};
 persist();
@@ -1826,13 +1830,7 @@ function bindView(){
   document.querySelectorAll("[data-task]").forEach(c=>c.onchange=()=>{
     const x=state.tasks.find(y=>y.id===c.dataset.task); if(x){x.done=c.checked;audit("task "+x.id+" done="+x.done);persist();
       if(c.checked)celebrateFrom(c);go(current);}});
-  document.querySelectorAll("[data-leave-ok],[data-leave-no]").forEach(b=>b.onclick=()=>{
-    const id=b.dataset.leaveOk||b.dataset.leaveNo, ok=!!b.dataset.leaveOk;
-    const l=state.leaves.find(x=>x.id===id); if(!l)return;
-    l.status=ok?"approved":"rejected";
-    if(ok&&l.type==="annual"){const e=state.employees.find(x=>x.code===l.emp);
-      if(e)e.leaveBalance=Math.max(0,e.leaveBalance-l.days);}
-    audit("leave "+id+" "+l.status);persist();if(ok)celebrateFrom(b);toast(t("saved"));go("leave");});
+  /* leave decisions: bound only via decideLeave() in the wrapped bindView below */
   document.querySelectorAll("[data-cand]").forEach(b=>b.onclick=()=>{
     const stages=["applied","screening","interview","offer","hired"];
     const c=state.candidates.find(x=>x.id===b.dataset.cand); if(!c)return;
@@ -1877,11 +1875,11 @@ function bindView(){
     const award=Math.min(y,5)*s/2+Math.max(0,y-5)*s;
     $("eosbOut").textContent="= "+fmt(award)+" "+t("sar");});
   on("csvBtn",()=>{const rows=[["code","name","department","title","nationality","status","hire","salary"],
-    ...state.employees.map(e=>[e.code,e.name,e.dept,e.title,e.saudi?"Saudi":"Non-Saudi",e.status,e.hire,seePay()?e.salary:"masked"])];
+    ...filteredEmployees().map(e=>[e.code,e.name,e.dept,e.title,e.saudi?"Saudi":"Non-Saudi",e.status,e.hire,seePay()?e.salary:"masked"])];
     const csvCell=c=>{let v=String(c);if(/^\s*[=+\-@\t\r|%]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
     const csv="\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\n");
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
-    a.download="nova-employees.csv";a.click();URL.revokeObjectURL(a.href);audit("export employees CSV");persist();});
+    a.download="nova-employees.csv";a.click();URL.revokeObjectURL(a.href);audit("export employees CSV filtered="+filteredEmployees().length);persist();});
   on("resetBtn",()=>{localStorage.removeItem(LS_KEY);state=seedData();favorites=["dashboard","inbox","payroll"];
     recent=[];persist();toast(t("resetDone"));go("dashboard");});
   if(current==="employees"){renderEmployees();
