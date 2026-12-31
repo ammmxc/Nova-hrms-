@@ -17,7 +17,7 @@ if(window.top!==window.self){try{window.top.location.href=window.self.location.h
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha512-7eHRwcbYkK4d9g/6tD/mhkf++eoTHwpNM9woBxtPUBWm67zeAfFC+HrdoE2GanKeocly/VxeLvIqwvCdk7qScg==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
 <style>
 /* ============================================================
-   NOVA Signature Design System — redesign preview (2027-01-01)
+   NOVA Signature Design System (2027-01-01)
    Deep navy / indigo / sky / soft violet on clean off-white.
    Light mode primary. All legacy class names preserved.
    ============================================================ */
@@ -105,8 +105,6 @@ body.nav-collapsed .nav-item{justify-content:center;padding:7px 4px}
 .crumbs b{color:var(--indigo)}
 .data-label{display:inline-block;margin-top:5px;padding:2px 10px;border:1px solid #f3ddab;border-radius:999px;
   background:var(--amber-soft);color:#7c4a03;font-size:.74rem;font-weight:700}
-.preview-chip{display:inline-block;margin-top:5px;margin-inline-start:6px;padding:2px 10px;border-radius:999px;
-  background:var(--violet-soft);color:#5b4bc4;font-size:.74rem;font-weight:800;border:1px solid #ddd4fd}
 .controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
 .icon-btn{width:44px;height:44px;border-radius:13px;background:var(--surface);border:1px solid var(--line);
   display:grid;place-items:center;font-size:1.05rem;position:relative;transition:border-color .18s,transform .18s}
@@ -392,7 +390,7 @@ body.nav-collapsed .nav-item:hover{transform:none}
   transition:border-color .18s,background .18s,transform .18s var(--ease),box-shadow .18s}
 .chip:hover{transform:translateY(-2px);box-shadow:var(--shadow-lift)}
 .chip:active{transform:scale(.97)}
-.badge,.pill,.trend,.data-label,.preview-chip{box-shadow:0 3px 8px -3px rgba(11,31,75,.25)}
+.badge,.pill,.trend,.data-label{box-shadow:0 3px 8px -3px rgba(11,31,75,.25)}
 .pill{padding-inline:13px}
 
 /* Soft surfaces to match */
@@ -436,7 +434,7 @@ thead th:last-child{border-start-end-radius:16px}
         <div>
           <h2 id="pageTitle"></h2>
           <div class="crumbs" id="crumbs"></div>
-          <span class="data-label" id="dataLabel">بيانات افتراضية للتدريب والمحاكاة</span><span class="preview-chip" id="previewChip">معاينة تصميم</span>
+          <span class="data-label" id="dataLabel">بيانات افتراضية للتدريب والمحاكاة</span>
         </div>
       </div>
       <div class="controls">
@@ -1269,7 +1267,6 @@ function renderHeader(){
   const r=ROLES.find(x=>x.id===role);
   if($("profileRole"))$("profileRole").textContent=r?L(r.ar,r.en):"";
   if($("searchLabel"))$("searchLabel").textContent=L("بحث سريع…","Quick search…");
-  if($("previewChip"))$("previewChip").textContent=L("معاينة تصميم","Design preview");
   if($("collapseBtn"))$("collapseBtn").textContent=document.body.classList.contains("nav-collapsed")?"⇥":"⇤";
   const panel=$("notifPanel");
   if(panel)panel.innerHTML=`<h3>🔔 ${L("الإشعارات","Notifications")}</h3>`+(items.length?
