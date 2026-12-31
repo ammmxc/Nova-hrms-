@@ -3,10 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Security (Phase 3): CSP defense-in-depth. 'unsafe-inline' is required because the app is a single
+     file with inline script/style/handlers; a strict CSP needs external JS/CSS refactor (approval).
+     frame-ancestors cannot be set via meta (ignored) and GitHub Pages cannot set headers, so the
+     frame-busting script below is the partial clickjacking mitigation. connect-src 'none': no API calls. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<script>/* frame-busting (partial clickjacking mitigation; real fix = headers via host/CDN) */
+if(window.top!==window.self){try{window.top.location.href=window.self.location.href;}catch(e){document.documentElement.style.display="none";}}</script>
 <title>NOVA Group HRMS — نظام إدارة الموارد البشرية</title>
 <meta name="description" content="NOVA Group Enterprise HRMS — نظام إدارة الموارد البشرية لمجموعة نوفا">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232563eb'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>N</text></svg>">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha512-7eHRwcbYkK4d9g/6tD/mhkf++eoTHwpNM9woBxtPUBWm67zeAfFC+HrdoE2GanKeocly/VxeLvIqwvCdk7qScg==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
 <style>
 :root{
   --bg:#eef6fd; --bg2:#e3f0fb; --surface:#ffffff; --surface2:#f4f9fe;
@@ -387,7 +395,7 @@ const statusPill=s=>{const map={active:["green",t("active")],probation:["amber",
   const m=map[s]||["gray",s]; return `<span class="pill ${m[0]}">${m[1]}</span>`;};
 const initials=n=>n.split(" ").slice(0,2).map(x=>x[0]).join("");
 const personCell=e=>`<div class="person"><span class="avatar">${esc(initials(e.name))}</span>
-  <span><b>${esc(e.name)}</b><small>${e.code} · ${esc(e.title)}</small></span></div>`;
+  <span><b>${esc(e.name)}</b><small>${esc(e.code)} · ${esc(e.title)}</small></span></div>`;
 const simNote=()=>`<div class="note warn">⚠️ ${t("simulation")}</div>`;
 function genericTable(headers,rows){ return `<div class="table-wrap"><table><thead><tr>${
   headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`; }
@@ -418,18 +426,18 @@ VIEWS.dashboard=()=>{const k=kpis(),ds=deptStats();
 
 function taskList(tasks){ if(!tasks.length) return `<p>${L("لا مهام.","No tasks.")}</p>`;
   return tasks.map(x=>`<div class="task ${x.done?"done":""}">
-    <input type="checkbox" data-task="${x.id}" ${x.done?"checked":""} aria-label="${esc(L(x.ar,x.en))}">
+    <input type="checkbox" data-task="${esc(x.id)}" ${x.done?"checked":""} aria-label="${esc(L(x.ar,x.en))}">
     <div style="flex:1"><span class="t-title"><b>${esc(L(x.ar,x.en))}</b></span>
-    <small>${x.id} · ${t("due")}: ${x.due}</small></div>
+    <small>${esc(x.id)} · ${t("due")}: ${esc(x.due)}</small></div>
     <span class="pill ${x.priority==="high"?"red":x.priority==="medium"?"amber":"gray"}">${t(x.priority)}</span></div>`).join(""); }
 VIEWS.inbox=()=>`<div class="toolbar"><button class="btn primary" id="addTaskBtn">＋ ${t("addTask")}</button>
   <span class="crumbs">${fmt(kpis().openTasks)} ${t("openTasks")}</span></div>
   <div class="card"><h3>📥 ${modName("inbox")}</h3><div id="taskWrap">${taskList(state.tasks)}</div></div>`;
 
 VIEWS.employees=()=>`<div class="toolbar">
-    <input type="search" id="empSearch" placeholder="${t("searchEmp")}" aria-label="${t("searchEmp")}">
+    <input type="search" id="empSearch" maxlength="100" placeholder="${t("searchEmp")}" aria-label="${t("searchEmp")}">
     <select id="empDept" aria-label="${t("dept")}"><option value="">${t("allDept")}</option>
-      ${DEPARTMENTS.map(d=>`<option value="${d.id}">${L(d.ar,d.en)}</option>`).join("")}</select>
+      ${DEPARTMENTS.map(d=>`<option value="${esc(d.id)}">${L(d.ar,d.en)}</option>`).join("")}</select>
     <button class="btn primary" id="addEmpBtn">＋ ${t("addEmployee")}</button>
     <button class="btn" id="csvBtn">⬇ ${t("exportCsv")}</button></div>
   <div class="card"><div class="crumbs" id="empCount"></div><div id="empWrap"></div></div>`;
@@ -454,10 +462,10 @@ VIEWS.org=()=>{const ds=deptStats();return `<div class="grid cols2">${ds.map(d=>
 
 VIEWS.leave=()=>`<div class="card"><h3>🌴 ${modName("leave")}</h3>${genericTable(
   [t("name"),t("leaveType"),t("from"),t("days"),t("status"),""],
-  state.leaves.map(l=>`<tr><td><b>${esc(l.name)}</b><small style="display:block;color:var(--muted)">${l.id} · ${l.emp}</small></td>
+  state.leaves.map(l=>`<tr><td><b>${esc(l.name)}</b><small style="display:block;color:var(--muted)">${esc(l.id)} · ${esc(l.emp)}</small></td>
     <td>${t(l.type)}</td><td>${l.from}</td><td>${fmt(l.days)}</td><td>${statusPill(l.status)}</td>
-    <td>${l.status==="pending"?`<button class="btn small primary" data-leave-ok="${l.id}">${t("approve")}</button>
-      <button class="btn small danger" data-leave-no="${l.id}">${t("reject")}</button>`:""}</td></tr>`).join(""))}</div>`;
+    <td>${l.status==="pending"?`<button class="btn small primary" data-leave-ok="${esc(l.id)}">${t("approve")}</button>
+      <button class="btn small danger" data-leave-no="${esc(l.id)}">${t("reject")}</button>`:""}</td></tr>`).join(""))}</div>`;
 
 VIEWS.attendance=()=>{const today=new Date().toISOString().slice(0,10);
   const rec=state.attendance[today]||{};
@@ -469,7 +477,7 @@ VIEWS.attendance=()=>{const today=new Date().toISOString().slice(0,10);
     ${Object.keys(counts).map(s=>`<span class="pill blue">${t(s)}: ${fmt(counts[s])}</span>`).join("")}</div>
   <div class="card">${genericTable([t("name"),t("dept"),t("status")],
     sample.map(e=>`<tr><td>${personCell(e)}</td><td>${deptName(e.dept)}</td>
-      <td><select data-att="${e.code}" aria-label="${esc(e.name)}">
+      <td><select data-att="${esc(e.code)}" aria-label="${esc(e.name)}">
         ${["present","absent","late","remote"].map(s=>`<option value="${s}" ${(rec[e.code]||"present")===s?"selected":""}>${t(s)}</option>`).join("")}
       </select></td></tr>`).join(""))}</div>
   <p class="legend">${L("عينة ٤٠ موظفاً للعرض؛ تُحفظ التعديلات في متصفحك.","40-employee sample shown; changes save in your browser.")}</p>`;};
@@ -480,10 +488,10 @@ VIEWS.recruitment=()=>{const stages=[["applied",L("متقدم","Applied")],["scr
     fmt(state.candidates.filter(c=>c.stage===s).length),L("مرشح","candidates"))).join("")}</div>
   <div class="card" style="margin-top:16px"><h3>🧲 ${L("خط التوظيف","Recruitment pipeline")}</h3>
   ${genericTable([t("name"),t("title"),L("المرحلة","Stage"),L("التقييم","Score"),""],
-    state.candidates.slice(0,30).map(c=>`<tr><td><b>${esc(c.name)}</b><small style="display:block;color:var(--muted)">${c.id}</small></td>
+    state.candidates.slice(0,30).map(c=>`<tr><td><b>${esc(c.name)}</b><small style="display:block;color:var(--muted)">${esc(c.id)}</small></td>
       <td>${esc(c.role)}</td><td><span class="pill blue">${stages.find(s=>s[0]===c.stage)[1]}</span></td>
       <td>${fmt(c.score)}%</td>
-      <td>${c.stage!=="hired"?`<button class="btn small" data-cand="${c.id}">${L("تقديم مرحلة ←","Advance →")}</button>`:"✓"}</td></tr>`).join(""))}</div>`;};
+      <td>${c.stage!=="hired"?`<button class="btn small" data-cand="${esc(c.id)}">${L("تقديم مرحلة ←","Advance →")}</button>`:"✓"}</td></tr>`).join(""))}</div>`;};
 
 VIEWS.payroll=()=>{const k=kpis();const gosiEmp=Math.round(k.payroll*0.0975),gosiCo=Math.round(k.payroll*0.1175);
   return simNote()+`<div class="grid kpis">
@@ -550,8 +558,8 @@ VIEWS.lifecycle=()=>`<div class="grid cols2">
      [L("الأرشفة","Archiving"),L("إغلاق صلاحيات وأرشفة ملف الموظف.","Access closure and file archiving.")]]
     .map(c=>`<div class="card"><h3>${c[0]}</h3><p>${c[1]}</p></div>`).join("")}</div>
   <div class="card" style="margin-top:16px"><h3>${L("حاسبة نهاية الخدمة","EOSB calculator")}</h3>
-    <div class="toolbar"><label>${L("الراتب الشهري","Monthly salary")} <input type="number" id="eosbSalary" value="10000" min="0" style="padding:10px;border:1px solid var(--line);border-radius:12px"></label>
-    <label>${L("سنوات الخدمة","Years of service")} <input type="number" id="eosbYears" value="5" min="0" step="0.5" style="padding:10px;border:1px solid var(--line);border-radius:12px"></label>
+    <div class="toolbar"><label>${L("الراتب الشهري","Monthly salary")} <input type="number" id="eosbSalary" value="10000" min="0" max="10000000" style="padding:10px;border:1px solid var(--line);border-radius:12px"></label>
+    <label>${L("سنوات الخدمة","Years of service")} <input type="number" id="eosbYears" value="5" min="0" max="60" step="0.5" style="padding:10px;border:1px solid var(--line);border-radius:12px"></label>
     <button class="btn primary" id="eosbBtn">${L("احسب","Calculate")}</button><b id="eosbOut"></b></div>
     <p class="legend">${L("حساب تقريبي: نصف راتب عن كل سنة من أول ٥، وراتب كامل عما زاد (مادة ٨٤). يُتحقق من النص الرسمي قبل الصرف.",
       "Approximate calculation: half a month per year for the first 5, a full month beyond (Art. 84). Verify against the official text before payment.")}</p></div>`;
@@ -559,7 +567,7 @@ VIEWS.lifecycle=()=>`<div class="grid cols2">
 VIEWS.documents=()=>{const soon=state.documents.filter(d=>d.expiry<"2027-04-01");
   return `<div class="note warn">⏳ ${fmt(soon.length)} ${L("وثيقة تنتهي قبل أبريل ٢٠٢٧","documents expire before April 2027")}</div>
   <div class="card">${genericTable([t("name"),L("الوثيقة","Document"),L("الانتهاء","Expiry"),t("status")],
-    state.documents.slice(0,40).map(d=>`<tr><td><b>${esc(d.name)}</b><small style="display:block;color:var(--muted)">${d.id}</small></td>
+    state.documents.slice(0,40).map(d=>`<tr><td><b>${esc(d.name)}</b><small style="display:block;color:var(--muted)">${esc(d.id)}</small></td>
       <td>${L(d.ar,d.en)}</td><td>${d.expiry}</td>
       <td>${d.expiry<"2027-04-01"?`<span class="pill amber">${L("تنتهي قريباً","Expiring soon")}</span>`:`<span class="pill green">${L("سارية","Valid")}</span>`}</td></tr>`).join(""))}</div>`;};
 
@@ -659,7 +667,7 @@ VIEWS.privacy=()=>`<div class="note">🔒 ${L("مراعاة PDPL: تقليل ا�
   "PDPL-aware: data minimisation, role-based access, access log, export approvals. Switch the role above to see salary masking.")}</div>
   <div class="card"><h3>${L("سجل الوصول (جلستك)","Access log (your session)")}</h3>
   ${state.audit.length?genericTable([L("الوقت","Time"),t("role"),L("الإجراء","Action")],
-    state.audit.slice(0,20).map(a=>`<tr><td>${a.at.slice(0,16).replace("T"," ")}</td><td>${a.role}</td><td>${esc(a.action)}</td></tr>`).join(""))
+    state.audit.slice(0,20).map(a=>`<tr><td>${esc(a.at.slice(0,16).replace("T"," "))}</td><td>${esc(a.role)}</td><td>${esc(a.action)}</td></tr>`).join(""))
    :`<p>${L("لا إجراءات مسجلة بعد في هذه الجلسة.","No actions logged yet this session.")}</p>`}</div>`;
 
 VIEWS.er=()=>`<div class="note warn">⚖️ ${L("قضايا علاقات الموظفين سرية: التفاصيل لمدير HR وعلاقات الموظفين فقط، وكل اطلاع مسجل. (أعداد فقط في نسخة الموقع)",
@@ -669,9 +677,9 @@ VIEWS.er=()=>`<div class="note warn">⚖️ ${L("قضايا علاقات الم�
 
 VIEWS.servicedesk=()=>`<div class="card"><h3>🎧 ${modName("servicedesk")}</h3>${genericTable(
   [t("name"),L("الطلب","Request"),t("status"),""],
-  state.tickets.map(x=>`<tr><td><b>${esc(x.name)}</b><small style="display:block;color:var(--muted)">${x.id}</small></td>
+  state.tickets.map(x=>`<tr><td><b>${esc(x.name)}</b><small style="display:block;color:var(--muted)">${esc(x.id)}</small></td>
     <td>${L(x.ar,x.en)}</td><td>${statusPill(x.status)}</td>
-    <td>${x.status!=="resolved"?`<button class="btn small" data-ticket="${x.id}">${L("حلّ","Resolve")}</button>`:"✓"}</td></tr>`).join(""))}</div>`;
+    <td>${x.status!=="resolved"?`<button class="btn small" data-ticket="${esc(x.id)}">${L("حلّ","Resolve")}</button>`:"✓"}</td></tr>`).join(""))}</div>`;
 
 VIEWS.baseline=()=>{const k=kpis();return `<div class="card"><h3>🔍 ${modName("baseline")}</h3>
   ${genericTable([L("الفحص","Check"),L("النتيجة","Result")],
@@ -729,7 +737,7 @@ function renderSidebar(filter=""){ const q=filter.trim().toLowerCase();
    <div class="brand"><div class="logo">N</div><div><h1>NOVA Group</h1>
      <p>${L("نظام إدارة الموارد البشرية","Enterprise HRMS")}</p></div></div>
    <div class="company-note">🏢 ${t("company")}</div>
-   <input class="side-search" id="sideSearch" type="search" placeholder="${t("searchModules")}"
+   <input class="side-search" id="sideSearch" type="search" maxlength="100" placeholder="${t("searchModules")}"
      aria-label="${t("searchModules")}" value="${esc(filter)}">
    ${favorites.length?`<div class="group"><div class="group-head"><span>★ ${t("favorites")}</span></div>
      <div class="group-items">${favorites.filter(match).map(navRow).join("")}</div></div>`:""}
@@ -780,30 +788,30 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
 function field(id,label,inner){return `<div class="field" id="f-${id}"><label for="${id}">${label}</label>
   ${inner}<div class="err" role="alert">${t("required")}</div></div>`;}
 function addTaskModal(){ openModal(`<h3>＋ ${t("addTask")}</h3>
-  ${field("taskTitle",t("taskTitle"),`<input id="taskTitle" type="text">`)}
+  ${field("taskTitle",t("taskTitle"),`<input id="taskTitle" type="text" maxlength="200">`)}
   ${field("taskPri",t("priority"),`<select id="taskPri"><option value="high">${t("high")}</option>
     <option value="medium" selected>${t("medium")}</option><option value="low">${t("low")}</option></select>`)}
   <div class="modal-actions"><button class="btn" onclick="closeModal()">${t("cancel")}</button>
   <button class="btn primary" id="taskSave">${t("save")}</button></div>`);
-  $("taskSave").onclick=()=>{const v=$("taskTitle").value.trim();
+  $("taskSave").onclick=()=>{const v=$("taskTitle").value.trim().slice(0,200);
     if(!v){$("f-taskTitle").classList.add("invalid");$("taskTitle").focus();return;}
     state.tasks.unshift({id:"TSK-"+Date.now().toString().slice(-6),ar:v,en:v,
       priority:$("taskPri").value,due:new Date().toISOString().slice(0,10),done:false});
     audit("add task");persist();closeModal();toast(t("saved"));go("inbox");}; }
 function addEmpModal(){ openModal(`<h3>＋ ${t("addEmployee")}</h3>
-  ${field("empName",t("name"),`<input id="empName" type="text">`)}
+  ${field("empName",t("name"),`<input id="empName" type="text" maxlength="100">`)}
   ${field("empDeptF",t("dept"),`<select id="empDeptF">${DEPARTMENTS.map(d=>
-    `<option value="${d.id}">${L(d.ar,d.en)}</option>`).join("")}</select>`)}
-  ${field("empTitle",t("title"),`<input id="empTitle" type="text" value="HR Operations Specialist">`)}
+    `<option value="${esc(d.id)}">${L(d.ar,d.en)}</option>`).join("")}</select>`)}
+  ${field("empTitle",t("title"),`<input id="empTitle" type="text" maxlength="100" value="HR Operations Specialist">`)}
   ${field("empNat",t("nationality"),`<select id="empNat"><option value="1">${t("saudi")}</option>
     <option value="0">${t("nonSaudi")}</option></select>`)}
   <div class="modal-actions"><button class="btn" onclick="closeModal()">${t("cancel")}</button>
   <button class="btn primary" id="empSave">${t("save")}</button></div>`);
-  $("empSave").onclick=()=>{const v=$("empName").value.trim();
+  $("empSave").onclick=()=>{const v=$("empName").value.trim().slice(0,100);
     if(!v){$("f-empName").classList.add("invalid");$("empName").focus();return;}
     state.addedCount=(state.addedCount||0)+1;
     state.employees.unshift({code:"NV-"+(9000+state.addedCount),name:v,dept:$("empDeptF").value,
-      title:$("empTitle").value.trim()||"Specialist",grade:6,salary:9000,saudi:$("empNat").value==="1",
+      title:$("empTitle").value.trim().slice(0,100)||"Specialist",grade:6,salary:9000,saudi:$("empNat").value==="1",
       hire:new Date().toISOString().slice(0,10),status:"probation",leaveBalance:21,performance:3.5,potential:"medium"});
     audit("add employee");persist();closeModal();toast(t("saved"));go("employees");}; }
 
@@ -863,7 +871,8 @@ function bindView(){
     $("eosbOut").textContent="= "+fmt(award)+" "+t("sar");});
   on("csvBtn",()=>{const rows=[["code","name","department","title","nationality","status","hire","salary"],
     ...state.employees.map(e=>[e.code,e.name,e.dept,e.title,e.saudi?"Saudi":"Non-Saudi",e.status,e.hire,seePay()?e.salary:"masked"])];
-    const csv="\ufeff"+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
+    const csvCell=c=>{let v=String(c);if(/^\s*[=+\-@\t\r|%]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
+    const csv="\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\n");
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
     a.download="nova-employees.csv";a.click();URL.revokeObjectURL(a.href);audit("export employees CSV");persist();});
   on("resetBtn",()=>{localStorage.removeItem(LS_KEY);state=seedData();favorites=["dashboard","inbox","payroll"];
