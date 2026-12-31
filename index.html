@@ -12,7 +12,7 @@
 <script>/* frame-busting (partial clickjacking mitigation; real fix = headers via host/CDN) */
 if(window.top!==window.self){try{window.top.location.href=window.self.location.href;}catch(e){document.documentElement.style.display="none";}}</script>
 <title>NOVA Group HRMS — نظام إدارة الموارد البشرية</title>
-<meta name="description" content="NOVA Group Enterprise HRMS — نظام إدارة الموارد البشرية لمجموعة نوفا">
+<meta name="description" content="NOVA Group Enterprise HRMS — نظام إدارة الموارد البشرية لمجموعة نوفا. بيانات افتراضية للتدريب والمحاكاة / Fictional training &amp; simulation data">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232563eb'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>N</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha512-7eHRwcbYkK4d9g/6tD/mhkf++eoTHwpNM9woBxtPUBWm67zeAfFC+HrdoE2GanKeocly/VxeLvIqwvCdk7qScg==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
 <style>
@@ -128,6 +128,7 @@ th{color:var(--muted);font-size:.8rem}
 .ninebox div{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;font-size:.82rem}
 .ninebox b{display:block;font-size:1.3rem;color:var(--blue-dark)}
 footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:34px}
+.data-label{display:inline-block;margin-top:6px;padding:3px 10px;border:1px solid #bfe3fb;border-radius:999px;background:var(--sky-soft);color:#075985;font-size:.78rem;font-weight:600;line-height:1.5}
 @media (max-width:900px){
   .sidebar{position:fixed;inset-inline-start:0;top:0;transform:translateX(105%);transition:transform .3s;box-shadow:var(--shadow);width:min(310px,86vw)}
   [dir="ltr"] .sidebar{transform:translateX(-105%)}
@@ -148,6 +149,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:34px}
         <button class="btn menu-btn" id="menuBtn" aria-label="Menu">☰ <span data-i18n="menu">القائمة</span></button>
         <h2 id="pageTitle"></h2>
         <div class="crumbs" id="crumbs"></div>
+        <div class="data-label" id="dataLabel">بيانات افتراضية للتدريب والمحاكاة</div>
       </div>
       <div class="controls">
         <label class="crumbs" for="roleSel" data-i18n="role">الدور</label>
@@ -184,6 +186,7 @@ const ri = (min,max)=>min+Math.floor(rnd()*(max-min+1));
 const T = {
   ar:{menu:"القائمة",role:"الدور",searchModules:"ابحث عن وحدة…",favorites:"المفضلة",recent:"الأخيرة",
     company:"مجموعة نوفا — نظام إدارة الموارد البشرية للعمليات اليومية والاعتمادات والرواتب والتوظيف.",
+    dataLabel:"بيانات افتراضية للتدريب والمحاكاة",
     simulation:"حالة التكامل: غير متصل فعلياً بـ GOSI / مدد / قوى / نطاقات — الأرقام تقديرية داخلية.",
     employees:"موظف",saudization:"السعودة (تقدير داخلي)",pendingLeaves:"إجازات معلقة",openTasks:"مهام مفتوحة",
     openRoles:"وظائف شاغرة",payrollCost:"تكلفة الرواتب الشهرية",sar:"ر.س",approve:"اعتماد",reject:"رفض",
@@ -196,10 +199,11 @@ const T = {
     from:"من",to:"إلى",days:"أيام",balance:"الرصيد",present:"حاضر",absent:"غائب",late:"متأخر",remote:"عن بُعد",
     markAll:"تعليم الكل حاضر",runPayroll:"تشغيل مسير الرواتب",gross:"الإجمالي",deductions:"الخصومات",net:"الصافي",
     masked:"مخفي حسب الدور",reset:"إعادة تعيين البيانات",resetDone:"تمت إعادة التعيين",exportCsv:"تصدير CSV",
-    footer:"NOVA Group — نظام إدارة الموارد البشرية. العمليات اليومية والاعتمادات والرواتب والتوظيف في مكان واحد.",
+    footer:"NOVA Group — نظام إدارة الموارد البشرية. العمليات اليومية والاعتمادات والرواتب والتوظيف في مكان واحد. · بيانات افتراضية للتدريب والمحاكاة",
     source:"المصدر: بيانات مجموعة نوفا في النظام",back:"رجوع إلى صندوق العمل"},
   en:{menu:"Menu",role:"Role",searchModules:"Search modules…",favorites:"Favorites",recent:"Recent",
     company:"NOVA Group — HRMS for daily operations, approvals, payroll and recruitment.",
+    dataLabel:"Fictional training & simulation data",
     simulation:"Integration status: not connected to GOSI / Mudad / Qiwa / Nitaqat — figures are internal estimates.",
     employees:"Employees",saudization:"Saudization (internal estimate)",pendingLeaves:"Pending leaves",openTasks:"Open tasks",
     openRoles:"Open roles",payrollCost:"Monthly payroll cost",sar:"SAR",approve:"Approve",reject:"Reject",
@@ -212,7 +216,7 @@ const T = {
     from:"From",to:"To",days:"days",balance:"Balance",present:"Present",absent:"Absent",late:"Late",remote:"Remote",
     markAll:"Mark all present",runPayroll:"Run payroll",gross:"Gross",deductions:"Deductions",net:"Net",
     masked:"Masked by role",reset:"Reset data",resetDone:"Data reset",exportCsv:"Export CSV",
-    footer:"NOVA Group — Human Resources Management System. Daily operations, approvals, payroll and recruitment in one place.",
+    footer:"NOVA Group — Human Resources Management System. Daily operations, approvals, payroll and recruitment in one place. · Fictional training & simulation data",
     source:"Source: NOVA Group system data",back:"Back to Work Inbox"}
 };
 let lang = "ar";
@@ -890,6 +894,7 @@ function applyLang(){ document.documentElement.lang=lang;
   document.querySelector("[data-i18n='menu']").textContent=t("menu");
   document.querySelector("[data-i18n='role']").textContent=t("role");
   $("roleSel").innerHTML=ROLES.map(r=>`<option value="${r.id}" ${r.id===role?"selected":""}>${L(r.ar,r.en)}</option>`).join("");
+  $("dataLabel").textContent=t("dataLabel");
   $("footer").textContent=t("footer"); }
 $("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";persist();applyLang();go(current);};
 $("roleSel").onchange=e=>{role=e.target.value;audit("role → "+role);persist();go(current);};

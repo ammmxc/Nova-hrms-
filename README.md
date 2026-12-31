@@ -4,6 +4,11 @@
 operations, approvals, payroll, recruitment, attendance, leave, performance
 and analytics in one system, in Arabic and English.
 
+> **بيانات افتراضية للتدريب والمحاكاة / Fictional training & simulation
+> data:** NOVA Group, its employees and all figures are fictional. The site
+> keeps a full operational HR workflow for practice and portfolio use; it is
+> not a real company's system and must not hold real employee records.
+
 > **Integration status:** the system is not connected to GOSI / WPS (Mudad) /
 > Qiwa / Nitaqat. Figures related to those services are internal estimates
 > only and must be verified in the official portals.
@@ -48,5 +53,7 @@ automatically.
 
 ## Privacy
 
-System data is stored in the browser on the user's device. Do not publish
-real employee personal or salary records on a public page.
+Fictional training & simulation data is stored in the browser on the user's
+device. Do not enter or publish real employee personal, salary or case
+records on this public page; the role switcher is a practice control, not
+authenticated access control.
