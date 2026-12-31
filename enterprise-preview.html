@@ -794,7 +794,7 @@ function kpis(){
   const emps=state.employees, active=emps.filter(e=>e.status!=="terminated");
   const saudis=active.filter(e=>e.saudi).length;
   return {headcount:active.length, saudis, saudization:Math.round(saudis/active.length*100),
-    pendingLeaves:state.leaves.filter(l=>l.status==="pending").length,
+    pendingLeaves:state.leaves.filter(l=>["pending","resubmitted"].includes(l.status)).length,
     openTasks:state.tasks.filter(x=>!x.done).length,
     openRoles:0 /* superseded by CALC.openPositions() */, payroll:emps.reduce((s,e)=>s+e.salary,0),
     avgSalary:emps.reduce((s,e)=>s+e.salary,0)/emps.length,
@@ -829,7 +829,8 @@ function donut(pct,label){ const r=64,c=2*Math.PI*r;
    <text x="85" y="106" text-anchor="middle" font-size="12" fill="#5b6b87">${esc(label)}</text></svg>`; }
 const statusPill=s=>{const map={active:["green",t("active")],probation:["amber",t("probation")],
   on_leave:["blue",t("onLeave")],pending:["amber",t("pending")],approved:["green",t("approved")],
-  rejected:["red",t("rejected")],open:["amber",L("مفتوحة","Open")],resolved:["green",L("محلولة","Resolved")],
+  rejected:["red",t("rejected")],returned:["amber",L("مُرجعة للتصحيح","Returned")],
+  resubmitted:["blue",L("أُعيد تقديمها","Resubmitted")],open:["amber",L("مفتوحة","Open")],resolved:["green",L("محلولة","Resolved")],
   in_progress:["blue",L("قيد المعالجة","In progress")]};
   const m=map[s]||["gray",s]; return `<span class="pill ${m[0]}">${m[1]}</span>`;};
 const initials=n=>n.split(" ").slice(0,2).map(x=>x[0]).join("");
@@ -963,12 +964,21 @@ VIEWS.org=()=>{const ds=deptStats();return `<div class="grid cols2">${ds.map(d=>
     <div class="bar-track" role="img" aria-label="${L("الفعلي مقابل الخطة","Actual vs plan")}: ${fmt(d.count)}/${fmt(d.plan)}" style="margin-top:10px"><div class="bar-fill" style="width:${Math.min(100,Math.round(d.count/d.plan*100))}%"></div></div>
     <div class="legend">${L("الفعلي مقابل الخطة","Actual vs plan")}: ${fmt(d.count)}/${fmt(d.plan)}</div></div>`).join("")}</div>`;};
 
+function leaveMetaHtml(l){const h=Array.isArray(l.history)?l.history:[];
+  const names={submitted:L("قُدّم","Submitted"),returned:L("أُرجع للتصحيح","Returned"),resubmitted:L("أُعيد تقديمه","Resubmitted"),approved:L("اعتُمد","Approved"),rejected:L("رُفض","Rejected")};
+  let out="";
+  if(l.status==="returned"&&l.returnReason)out+=`<small style="display:block;color:var(--amber)">↩️ ${L("سبب الإرجاع","Return reason")}: ${esc(l.returnReason)}</small>`;
+  if(h.length)out+=`<small style="display:block;color:var(--muted)">${h.map(x=>esc(names[x.action]||x.action)+(x.reason?" ("+esc(x.reason)+")":"")+(x.detail?" · "+esc(x.detail):"")).join(" ← ")}</small>`;
+  return out;}
 VIEWS.leave=()=>`<div class="card"><h3>🌴 ${modName("leave")}</h3>${genericTable(
   [t("name"),t("leaveType"),t("from"),t("days"),t("status"),""],
   state.leaves.map(l=>`<tr><td><b>${esc(l.name)}</b><small style="display:block;color:var(--muted)">${esc(l.id)} · ${esc(l.emp)}</small></td>
-    <td>${t(l.type)}</td><td>${l.from}</td><td>${fmt(l.days)}</td><td>${statusPill(l.status)}</td>
-    <td>${l.status==="pending"?`<button class="btn small primary" data-leave-ok="${esc(l.id)}">${t("approve")}</button>
-      <button class="btn small danger" data-leave-no="${esc(l.id)}">${t("reject")}</button>`:""}</td></tr>`).join(""))}</div>`;
+    <td>${t(l.type)}</td><td>${l.from}${l.to?" ← "+l.to:""}</td><td>${fmt(l.days)}</td>
+    <td>${statusPill(l.status)}${leaveMetaHtml(l)}</td>
+    <td>${["pending","resubmitted"].includes(l.status)?`<button class="btn small primary" data-leave-ok="${esc(l.id)}">${t("approve")}</button>
+      <button class="btn small danger" data-leave-no="${esc(l.id)}">${t("reject")}</button>
+      <button class="btn small" data-return-leave="${esc(l.id)}">${L("إرجاع للتصحيح","Return")}</button>`
+      :l.status==="returned"?`<button class="btn small primary" data-edit-leave="${esc(l.id)}">✏️ ${L("تعديل وإعادة تقديم","Edit & resubmit")}</button>`:""}</td></tr>`).join(""))}</div>`;
 
 VIEWS.attendance=()=>{const today=new Date().toISOString().slice(0,10);
   const rec=state.attendance[today]||{};
@@ -1307,7 +1317,7 @@ const formulaNote=(ar,en)=>`<div class="formula">🧮 ${L(ar,en)} · ${L("آخر
 /* override kpis/deptStats with traceable calculations */
 kpis=function(){const active=CALC.active(),sa=CALC.saudization(active),bs=CALC.byStatus();
   return {headcount:active.length,saudis:sa.saudis,saudization:sa.pct,byStatus:bs,
-    pendingLeaves:state.leaves.filter(l=>l.status==="pending").length,
+    pendingLeaves:state.leaves.filter(l=>["pending","resubmitted"].includes(l.status)).length,
     openTasks:state.tasks.filter(x=>!x.done).length,
     openRoles:CALC.openPositions(),payroll:CALC.payrollEstimate(),
     avgSalary:CALC.avgSalary(active),medianSalary:CALC.medianSalary(active),
@@ -1366,7 +1376,7 @@ VIEWS.employee360=()=>{const e=state.employees.find(x=>x.code===selectedEmp)||CA
       <p>${L("طلبات إجازة","Leave requests")}: ${fmt(leaves.length)} · ${L("مستندات","Documents")}: ${fmt(docs.length)}</p></div></div>`;
   else if(empTab==="leave")body=`<div class="card">${leaves.length?genericTable(
     [t("leaveType"),t("from"),t("to"),t("days"),t("status")],
-    leaves.map(l=>`<tr><td>${t(l.type)}</td><td>${l.from}</td><td>${l.to||""}</td><td>${fmt(l.days)}</td><td>${statusPill(l.status)}</td></tr>`).join(""))
+    leaves.map(l=>`<tr><td>${t(l.type)}</td><td>${l.from}</td><td>${l.to||""}</td><td>${fmt(l.days)}</td><td>${statusPill(l.status)}${leaveMetaHtml(l)}</td></tr>`).join(""))
     :emptyState("🌴",L("لا طلبات إجازة","No leave requests"),"")}</div>`;
   else if(empTab==="docs")body=`<div class="card">${docs.length?genericTable(
     [L("الوثيقة","Document"),L("الانتهاء","Expiry")],
@@ -1387,12 +1397,12 @@ VIEWS.employee360=()=>{const e=state.employees.find(x=>x.code===selectedEmp)||CA
 
 /* ---- Approval Center ---- */
 let approvalFilter="all";
-VIEWS.approvals=()=>{const leaves=state.leaves.filter(l=>l.status==="pending");
+VIEWS.approvals=()=>{const leaves=state.leaves.filter(l=>["pending","resubmitted"].includes(l.status));
   const pays=state.payrollRuns.filter(r=>r.status==="pending");
   const tickets=state.tickets.filter(x=>x.status==="open");
   const rows=[];
   if(approvalFilter==="all"||approvalFilter==="leave")leaves.forEach(l=>rows.push(
-    {type:L("إجازة","Leave"),title:`${l.name} · ${t(l.type)} ${fmt(l.days)} ${t("days")}`,ref:l.id,
+    {type:L("إجازة","Leave"),title:`${l.name} · ${t(l.type)} ${fmt(l.days)} ${t("days")}${l.status==="resubmitted"?" · "+L("أُعيد تقديمها بعد إرجاع","Resubmitted after return")+(l.returnReason?": "+l.returnReason:""):""}`,ref:l.id,
      action:`<button class="btn small primary" data-appr-leave="${esc(l.id)}">${t("approve")}</button>
        <button class="btn small danger" data-rej-leave="${esc(l.id)}">${t("reject")}</button>
        <button class="btn small" data-return-leave="${esc(l.id)}">${L("إرجاع للتصحيح","Return")}</button>`}));
@@ -1528,15 +1538,56 @@ VIEWS.training=()=>`<div class="card"><h3>🎓 ${modName("training")}</h3>${gene
 /* ---- Phase 5: validation helpers ---- */
 function leaveConflict(emp,from,to,excludeId,statuses){return state.leaves.some(l=>
   l.emp===emp&&l.id!==excludeId&&(statuses||["approved"]).includes(l.status)&&from<=(l.to||l.from)&&to>=l.from);}
+function leaveHistory(l){if(!Array.isArray(l.history))l.history=[];return l.history;}
+function pushLeaveHistory(l,action,reason,detail){leaveHistory(l).push({action,by:role,at:new Date().toISOString(),reason:reason||"",detail:detail||""});}
+function returnLeave(id,reason){const l=state.leaves.find(x=>x.id===id);if(!l)return false;
+  if(!["pending","resubmitted"].includes(l.status)){toast(L("⚠️ تم البت في هذا الطلب مسبقاً","⚠️ Already decided"));return false;}
+  if(!reason||!String(reason).trim()){toast(L("⚠️ السبب مطلوب","⚠️ Reason required"));return false;}
+  l.status="returned";l.returnReason=String(reason).trim();l.returnedBy=role;l.returnedAt=new Date().toISOString();
+  l.decidedBy=role;l.decidedAt=l.returnedAt;l.decisionReason=l.returnReason;
+  pushLeaveHistory(l,"returned",l.returnReason);
+  audit("leave "+l.id+" returned by "+role+" — "+l.returnReason);persist();return true;}
+function resubmitLeave(id,vals){const l=state.leaves.find(x=>x.id===id);if(!l)return false;
+  if(l.status!=="returned"){toast(L("⚠️ لا يمكن إعادة تقديم إلا طلب مُرجع","⚠️ Only a returned request can be resubmitted"));return false;}
+  const type=vals.type||l.type,from=vals.from||l.from;
+  const days=Math.min(60,Math.max(1,parseInt(vals.days)||l.days));
+  if(!from){toast(L("⚠️ تاريخ البداية مطلوب","⚠️ Start date required"));return false;}
+  const e=state.employees.find(x=>x.code===l.emp);
+  const d=new Date(from);d.setDate(d.getDate()+days-1);const to=d.toISOString().slice(0,10);
+  if(type==="annual"&&e&&e.leaveBalance<days){toast(L("⚠️ رصيد الإجازة غير كافٍ","⚠️ Insufficient leave balance"));return false;}
+  if(state.leaves.some(x=>x.id!==l.id&&x.emp===l.emp&&x.type===type&&x.from===from&&x.days===days&&["pending","resubmitted","approved"].includes(x.status))){
+    toast(L("⚠️ طلب مكرر موجود","⚠️ Duplicate request exists"));return false;}
+  if(leaveConflict(l.emp,from,to,l.id,["pending","resubmitted","approved"])){
+    toast(L("⚠️ تعارض مع إجازة معلقة أو معتمدة","⚠️ Overlaps a pending/approved leave"));return false;}
+  const detail=l.type+" "+l.from+" "+l.days+"d -> "+type+" "+from+" "+days+"d";
+  l.type=type;l.from=from;l.to=to;l.days=days;l.status="resubmitted";l.resubmittedAt=new Date().toISOString();
+  pushLeaveHistory(l,"resubmitted","",detail);
+  audit("leave "+l.id+" resubmitted by "+role+" ("+detail+")");persist();return true;}
+function editLeaveModal(id){const l=state.leaves.find(x=>x.id===id);if(!l||l.status!=="returned")return;
+  openModal(`<h3>✏️ ${L("تعديل طلب الإجازة وإعادة تقديمه","Edit & resubmit leave request")}</h3>
+  <p><b>${esc(l.name)}</b> · ${esc(l.id)}</p>
+  <div class="note warn">↩️ ${L("سبب الإرجاع","Return reason")}: ${esc(l.returnReason||"")}</div>
+  ${field("lvEditType",t("leaveType"),`<select id="lvEditType">${["annual","sick","emergency"].map(v=>`<option value="${v}" ${l.type===v?"selected":""}>${t(v)}</option>`).join("")}</select>`)}
+  ${field("lvEditFrom",t("from"),`<input id="lvEditFrom" type="date" value="${esc(l.from)}">`)}
+  ${field("lvEditDays",t("days"),`<input id="lvEditDays" type="number" min="1" max="60" value="${l.days}">`)}
+  <div class="modal-actions"><button class="btn" onclick="closeModal()">${t("cancel")}</button>
+  <button class="btn primary" id="lvResubmit">${L("إعادة تقديم","Resubmit")}</button></div>`);
+  $("lvResubmit").onclick=()=>{if(!$("lvEditFrom").value){markInvalid("lvEditFrom");return;}
+    if(resubmitLeave(id,{type:$("lvEditType").value,from:$("lvEditFrom").value,days:$("lvEditDays").value})){
+      closeModal();toast(t("saved"));go("leave");}};}
+state.leaves.forEach(l=>{leaveHistory(l);
+  if(l.status==="returned"&&!l.history.some(x=>x.action==="returned"))
+    l.history.push({action:"returned",by:l.decidedBy||"",at:l.decidedAt||"",reason:l.decisionReason||"",detail:""});
+  if(l.status==="returned"&&!l.returnReason)l.returnReason=l.decisionReason||"";});
 function decideLeave(id,ok,btn,reason){const l=state.leaves.find(x=>x.id===id);if(!l)return;
-  if(l.status!=="pending"){toast(L("⚠️ تم البت في هذا الطلب مسبقاً","⚠️ Already decided"));return;}
+  if(!["pending","resubmitted"].includes(l.status)){toast(L("⚠️ تم البت في هذا الطلب مسبقاً","⚠️ Already decided"));return;}
   const e=state.employees.find(x=>x.code===l.emp);
   if(ok){if(l.type==="annual"&&e&&e.leaveBalance<l.days){
       toast(L("⚠️ رصيد الإجازة غير كافٍ","⚠️ Insufficient leave balance"));return;}
     if(leaveConflict(l.emp,l.from,l.to||l.from,l.id)){
       toast(L("⚠️ تعارض مع إجازة معتمدة","⚠️ Overlaps an approved leave"));return;}}
   l.status=ok?"approved":"rejected";l.decidedAt=new Date().toISOString();
-  l.decidedBy=role;l.decisionReason=reason||"";
+  l.decidedBy=role;l.decisionReason=reason||"";pushLeaveHistory(l,l.status,reason||"");
   if(ok&&l.type==="annual"&&e)e.leaveBalance=Math.max(0,e.leaveBalance-l.days);
   audit("leave "+id+" "+l.status+" by "+role+(reason?" — "+reason:""));persist();if(ok&&btn)celebrateFrom(btn);
   toast(t("saved"));go(current);}
@@ -1562,12 +1613,13 @@ function addLeaveModal(){const emps=CALC.active().slice(0,100);
     const d=new Date(from);d.setDate(d.getDate()+days-1);const to=d.toISOString().slice(0,10);
     if(type==="annual"&&e&&e.leaveBalance<days){
       toast(L("⚠️ رصيد الإجازة غير كافٍ","⚠️ Insufficient leave balance"));return;}
-    if(state.leaves.some(l=>l.emp===code&&l.type===type&&l.from===from&&l.days===days&&["pending","approved"].includes(l.status))){
+    if(state.leaves.some(l=>l.emp===code&&l.type===type&&l.from===from&&l.days===days&&["pending","resubmitted","returned","approved"].includes(l.status))){
       toast(L("⚠️ طلب مكرر موجود","⚠️ Duplicate request exists"));return;}
-    if(leaveConflict(code,from,to,null,["pending","approved"])){
+    if(leaveConflict(code,from,to,null,["pending","resubmitted","approved"])){
       toast(L("⚠️ تعارض مع إجازة معلقة أو معتمدة","⚠️ Overlaps a pending/approved leave"));return;}
     state.leaves.unshift({id:"LV-"+Date.now().toString().slice(-6),emp:code,name:e?e.name:code,
-      type,from,to,days,status:"pending"});
+      type,from,to,days,status:"pending",
+      history:[{action:"submitted",by:role,at:new Date().toISOString(),reason:"",detail:""}]});
     audit("leave request "+code);persist();closeModal();toast(t("saved"));go("leave");};}
 
 /* employee names clickable -> Employee 360 (patch renderEmployees) */
@@ -1605,11 +1657,11 @@ bindView=function(){_bindView();
     decideLeave(b.dataset.rejLeave,false,b,reason.trim());});
   document.querySelectorAll("[data-return-leave]").forEach(b=>b.onclick=()=>{
     const l=state.leaves.find(x=>x.id===b.dataset.returnLeave);
-    if(!l||l.status!=="pending"){toast(L("⚠️ تم البت مسبقاً","⚠️ Already decided"));return;}
+    if(!l||!["pending","resubmitted"].includes(l.status)){toast(L("⚠️ تم البت مسبقاً","⚠️ Already decided"));return;}
     const reason=prompt(L("سبب الإرجاع للتصحيح:","Return reason:"));
-    if(!reason||!reason.trim()){toast(L("⚠️ السبب مطلوب","⚠️ Reason required"));return;}
-    l.status="returned";l.decidedBy=role;l.decidedAt=new Date().toISOString();l.decisionReason=reason.trim();
-    audit("leave "+l.id+" returned by "+role+" — "+reason.trim());persist();toast(t("saved"));go("approvals");});
+    if(reason===null)return;
+    if(returnLeave(l.id,reason)){toast(t("saved"));go(current);}});
+  document.querySelectorAll("[data-edit-leave]").forEach(b=>b.onclick=()=>editLeaveModal(b.dataset.editLeave));
   document.querySelectorAll("[data-appr-pay]").forEach(b=>b.onclick=()=>{
     const pending=state.payrollRuns.filter(r=>r.status==="pending");
     const r=pending[+b.dataset.apprPay];if(r&&r.status==="pending"){r.status="approved";r.decidedBy=role;r.decidedAt=new Date().toISOString();
@@ -1641,7 +1693,7 @@ bindView=function(){_bindView();
     const reason=prompt(L("سبب الرفض:","Rejection reason:"));if(reason===null)return;
     decideLeave(b.dataset.leaveNo,false,b,reason.trim());});
 };
-window.__QA={decideLeave,leaveConflict,setDept:v=>{analyticsDept=v;},getDept:()=>analyticsDept};
+window.__QA={decideLeave,returnLeave,resubmitLeave,editLeaveModal,leaveConflict,setDept:v=>{analyticsDept=v;},getDept:()=>analyticsDept};
 persist();
 })();
 
