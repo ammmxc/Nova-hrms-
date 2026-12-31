@@ -518,6 +518,27 @@ body{overflow-x:hidden}
 .back-btn.show{display:grid}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
+/* LinkedIn profile chip — clear but quiet (sidebar footer + page footer) */
+.side-foot{position:sticky;bottom:0;margin-top:18px;padding:14px 2px 2px;
+  background:linear-gradient(180deg,rgba(255,255,255,0),var(--surface) 32%)}
+.linkedin-chip{display:flex;align-items:center;gap:10px;min-height:44px;padding-block:8px;
+  padding-inline:10px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface2);
+  color:var(--navy);text-decoration:none;font-size:.86rem;font-weight:700;line-height:1.35;
+  box-shadow:var(--shadow);transition:border-color .18s,transform .18s var(--ease),box-shadow .18s}
+.linkedin-chip:hover{border-color:#0a66c2;transform:translateY(-1px);
+  box-shadow:0 12px 24px -14px rgba(10,102,194,.55)}
+.linkedin-chip:active{transform:scale(.98)}
+.li-ic{width:27px;height:27px;flex:0 0 27px;border-radius:7px;background:#0a66c2;color:#fff;
+  display:grid;place-items:center;font-size:.8rem;font-weight:900;letter-spacing:-.5px;direction:ltr}
+footer .linkedin-chip{display:inline-flex;margin-top:10px;text-align:start}
+body.nav-collapsed .li-txt{display:none}
+body.nav-collapsed .linkedin-chip{justify-content:center;padding-inline:8px}
+@media (max-width:900px){
+  body.nav-collapsed .li-txt{display:revert}
+  body.nav-collapsed .linkedin-chip{justify-content:flex-start;padding-inline:10px 14px}
+}
+@media (prefers-reduced-motion:reduce){.linkedin-chip:hover{transform:none}}
+
 </style>
 </head>
 <body>
@@ -605,7 +626,8 @@ const T = {
     markAll:"تعليم الكل حاضر",runPayroll:"تشغيل مسير الرواتب",gross:"الإجمالي",deductions:"الخصومات",net:"الصافي",
     masked:"مخفي حسب الدور",reset:"إعادة تعيين البيانات",resetDone:"تمت إعادة التعيين",exportCsv:"تصدير CSV",
     footer:"NOVA Group — نظام إدارة الموارد البشرية. العمليات اليومية والاعتمادات والرواتب والتوظيف في مكان واحد. · بيانات افتراضية للتدريب والمحاكاة",
-    source:"المصدر: بيانات مجموعة نوفا في النظام",back:"رجوع إلى صندوق العمل"},
+    source:"المصدر: بيانات مجموعة نوفا في النظام",back:"رجوع إلى صندوق العمل",
+    linkedin:"أحلام المطيري على LinkedIn"},
   en:{menu:"Menu",role:"Role",searchModules:"Search modules…",favorites:"Favorites",recent:"Recent",
     company:"NOVA Group — HRMS for daily operations, approvals, payroll and recruitment.",
     dataLabel:"Fictional training & simulation data",
@@ -622,7 +644,8 @@ const T = {
     markAll:"Mark all present",runPayroll:"Run payroll",gross:"Gross",deductions:"Deductions",net:"Net",
     masked:"Masked by role",reset:"Reset data",resetDone:"Data reset",exportCsv:"Export CSV",
     footer:"NOVA Group — Human Resources Management System. Daily operations, approvals, payroll and recruitment in one place. · Fictional training & simulation data",
-    source:"Source: NOVA Group system data",back:"Back to Work Inbox"}
+    source:"Source: NOVA Group system data",back:"Back to Work Inbox",
+    linkedin:"Ahlam Almutairi on LinkedIn"}
 };
 let lang = "ar";
 const t = k => (T[lang][k] || k);
@@ -1272,7 +1295,10 @@ function renderSidebar(filter=""){ const q=filter.trim().toLowerCase();
      return `<div class="group" data-group="${gi}">
        <button class="group-head" data-group-toggle="${gi}" aria-expanded="true">
          <span>${L(g.ar,g.en)}</span><span class="chev" aria-hidden="true">▾</span></button>
-       <div class="group-items">${items.map(navRow).join("")}</div></div>`}).join("")}`;
+       <div class="group-items">${items.map(navRow).join("")}</div></div>`}).join("")}
+   <div class="side-foot"><a class="linkedin-chip" href="https://www.linkedin.com/in/--ahlam-almutairi"
+     target="_blank" rel="noopener noreferrer" aria-label="${t("linkedin")}">
+     <span class="li-ic" aria-hidden="true">in</span><span class="li-txt">${t("linkedin")}</span></a></div>`;
   const s=$("sideSearch");
   s.addEventListener("input",()=>{const v=s.value,pos=s.selectionStart;renderSidebar(v);
     const n=$("sideSearch");n.focus();n.setSelectionRange(pos,pos);});
@@ -1535,7 +1561,8 @@ function applyLang(){ document.documentElement.lang=lang;
   const plist=$("paletteList"); if(plist)plist.setAttribute("aria-label",L("نتائج البحث","Search results"));
   $("roleSel").innerHTML=ROLES.map(r=>`<option value="${r.id}" ${r.id===role?"selected":""}>${L(r.ar,r.en)}</option>`).join("");
   $("dataLabel").textContent=t("dataLabel");
-  $("footer").textContent=t("footer"); if(window.renderHeader)renderHeader(); }
+  $("footer").innerHTML=esc(t("footer"))+`<br><a class="linkedin-chip" href="https://www.linkedin.com/in/--ahlam-almutairi" target="_blank" rel="noopener noreferrer" aria-label="${esc(t("linkedin"))}"><span class="li-ic" aria-hidden="true">in</span><span class="li-txt">${esc(t("linkedin"))}</span></a>`;
+  if(window.renderHeader)renderHeader(); }
 $("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";persist();applyLang();go(current);};
 $("roleSel").onchange=e=>{role=e.target.value;audit("role → "+role);persist();go(current);};
 $("menuBtn").onclick=()=>{const o=$("sidebar").classList.toggle("open");$("scrim").classList.toggle("show",o);
