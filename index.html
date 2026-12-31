@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA Group HRMS — نظام إدارة الموارد البشرية</title>
+<meta name="description" content="NOVA Group Enterprise HRMS — fictional Saudi company training system / نظام تدريبي لشركة افتراضية">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232563eb'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>N</text></svg>">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<style>
+:root{
+  --bg:#eef6fd; --bg2:#e3f0fb; --surface:#ffffff; --surface2:#f4f9fe;
+  --ink:#12304f; --muted:#4a6b8a; --line:#d5e6f5;
+  --blue:#2563eb; --blue-dark:#1d4ed8; --sky:#0ea5e9; --sky-soft:#e0f2fe;
+  --teal:#0d9488; --amber:#b45309; --amber-soft:#fef3c7; --red:#dc2626; --red-soft:#fee2e2;
+  --green:#15803d; --green-soft:#dcfce7; --radius:16px;
+  --shadow:0 6px 24px rgba(37,99,235,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(160deg,var(--bg),var(--bg2));color:var(--ink);line-height:1.5;min-height:100vh}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--ink)}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;inset-inline-start:12px;top:-60px;background:var(--blue);color:#fff;padding:10px 16px;border-radius:10px;z-index:200;transition:top .2s}
+.skip:focus{top:12px}
+.layout{display:flex;min-height:100vh}
+/* ---------- Sidebar ---------- */
+.sidebar{width:290px;flex:0 0 290px;background:var(--surface);border-inline-end:1px solid var(--line);padding:18px 14px;position:sticky;top:0;height:100vh;overflow-y:auto;z-index:60}
+.brand{display:flex;gap:12px;align-items:center;padding:4px 6px 14px;border-bottom:1px solid var(--line)}
+.logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff;display:grid;place-items:center;font-weight:800;font-size:24px;flex:0 0 48px}
+.brand h1{font-size:1.05rem;line-height:1.25}
+.brand p{font-size:.78rem;color:var(--muted)}
+.fictional{margin:12px 2px;background:var(--amber-soft);color:#7c4a03;border:1px solid #f5d98b;border-radius:12px;padding:9px 12px;font-size:.8rem;font-weight:600}
+.side-search{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);margin-bottom:10px;min-height:44px}
+.group{margin-top:10px}
+.group-head{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:none;padding:10px 8px;font-weight:700;color:var(--muted);font-size:.85rem;min-height:44px}
+.group-head .chev{transition:transform .25s}
+.group.closed .chev{transform:rotate(-90deg)}
+[dir="ltr"] .group.closed .chev{transform:rotate(90deg)}
+.group.closed .group-items{display:none}
+.nav-item{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:none;border:none;padding:10px 10px;border-radius:12px;color:var(--ink);min-height:44px;font-size:.93rem}
+.nav-item:hover{background:var(--sky-soft)}
+.nav-item.active{background:linear-gradient(90deg,var(--blue),var(--sky));color:#fff;font-weight:700;box-shadow:var(--shadow)}
+.nav-item .ic{width:26px;text-align:center;flex:0 0 26px}
+.nav-item .lbl{flex:1}
+.badge{background:var(--red);color:#fff;border-radius:999px;font-size:.72rem;font-weight:700;padding:1px 8px}
+.nav-item.active .badge{background:#fff;color:var(--blue-dark)}
+.star{background:none;border:none;color:#b9d4ea;font-size:1.05rem;padding:6px;min-width:36px;min-height:36px}
+.star.on{color:#f59e0b}
+.nav-row{display:flex;align-items:center}
+.nav-row .nav-item{flex:1}
+/* ---------- Main ---------- */
+.main{flex:1;min-width:0;padding:20px clamp(14px,3vw,34px) 60px}
+.topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.topbar h2{font-size:clamp(1.3rem,3vw,1.8rem)}
+.crumbs{color:var(--muted);font-size:.85rem}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-height:44px;font-weight:600;color:var(--ink)}
+.btn:hover{border-color:var(--sky)}
+.btn.primary{background:linear-gradient(90deg,var(--blue),var(--sky));color:#fff;border:none}
+.btn.small{padding:7px 12px;min-height:38px;font-size:.88rem}
+.btn.danger{color:var(--red)}
+select.btn{appearance:auto}
+.recent{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.85rem;min-height:36px}
+.chip:hover{border-color:var(--sky)}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.kpi .k-label{color:var(--muted);font-size:.85rem;font-weight:600}
+.kpi .k-value{font-size:2rem;font-weight:800;color:var(--blue-dark);line-height:1.2}
+.kpi .k-sub{font-size:.82rem;color:var(--muted)}
+.card h3{margin-bottom:12px;font-size:1.05rem}
+.cols2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{color:var(--muted);font-size:.8rem}
+.table-wrap{overflow-x:auto}
+.pill{display:inline-block;border-radius:999px;padding:2px 11px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.pill.green{background:var(--green-soft);color:var(--green)}
+.pill.amber{background:var(--amber-soft);color:var(--amber)}
+.pill.red{background:var(--red-soft);color:var(--red)}
+.pill.blue{background:var(--sky-soft);color:var(--blue-dark)}
+.pill.gray{background:#e8eef4;color:var(--muted)}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--sky),var(--blue));color:#fff;display:inline-grid;place-items:center;font-weight:700;font-size:.85rem;flex:0 0 38px}
+.person{display:flex;gap:10px;align-items:center}
+.person small{display:block;color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}
+.toolbar input[type="search"],.toolbar select{padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-height:44px}
+.toolbar input[type="search"]{flex:1;min-width:200px}
+.bar-row{display:grid;grid-template-columns:130px 1fr 64px;gap:10px;align-items:center;margin:8px 0;font-size:.88rem}
+.bar-track{background:var(--sky-soft);border-radius:999px;height:16px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--sky),var(--blue));border-radius:999px}
+.bar-fill.striped{background:repeating-linear-gradient(45deg,var(--sky) 0 8px,var(--blue) 8px 16px)}
+.legend{font-size:.8rem;color:var(--muted);margin-top:8px}
+.task{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:none}
+.task input[type="checkbox"]{width:22px;height:22px;margin-top:2px;accent-color:var(--blue)}
+.task.done .t-title{text-decoration:line-through;color:var(--muted)}
+.task small{color:var(--muted);display:block}
+.modal-back{position:fixed;inset:0;background:rgba(18,48,79,.45);display:none;place-items:center;z-index:120;padding:16px}
+.modal-back.open{display:grid}
+.modal{background:var(--surface);border-radius:20px;padding:24px;width:min(480px,100%);max-height:90vh;overflow-y:auto}
+.modal h3{margin-bottom:16px}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:600;font-size:.88rem;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;min-height:44px;background:var(--surface2)}
+.field .err{color:var(--red);font-size:.82rem;margin-top:4px;display:none}
+.field.invalid .err{display:block}
+.field.invalid input{border-color:var(--red)}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.toast{position:fixed;bottom:22px;inset-inline-start:50%;transform:translateX(50%);background:var(--ink);color:#fff;padding:13px 22px;border-radius:14px;z-index:150;opacity:0;pointer-events:none;transition:opacity .3s;max-width:92vw;text-align:center}
+[dir="ltr"] .toast{transform:translateX(-50%)}
+.toast.show{opacity:1}
+.menu-btn{display:none}
+.note{background:var(--sky-soft);border:1px solid #bfe3fb;color:#075985;border-radius:12px;padding:11px 14px;font-size:.88rem;margin-bottom:16px}
+.note.warn{background:var(--amber-soft);border-color:#f5d98b;color:#7c4a03}
+.ninebox{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ninebox div{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;font-size:.82rem}
+.ninebox b{display:block;font-size:1.3rem;color:var(--blue-dark)}
+footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:34px}
+@media (max-width:900px){
+  .sidebar{position:fixed;inset-inline-start:0;top:0;transform:translateX(105%);transition:transform .3s;box-shadow:var(--shadow);width:min(310px,86vw)}
+  [dir="ltr"] .sidebar{transform:translateX(-105%)}
+  .sidebar.open{transform:translateX(0)}
+  .menu-btn{display:inline-block}
+  .bar-row{grid-template-columns:96px 1fr 52px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" id="skipLink">تخطَّ إلى المحتوى</a>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Navigation"></aside>
+  <main class="main" id="main" tabindex="-1">
+    <div class="topbar">
+      <div>
+        <button class="btn menu-btn" id="menuBtn" aria-label="Menu">☰ <span data-i18n="menu">القائمة</span></button>
+        <h2 id="pageTitle"></h2>
+        <div class="crumbs" id="crumbs"></div>
+      </div>
+      <div class="controls">
+        <label class="crumbs" for="roleSel" data-i18n="role">الدور</label>
+        <select class="btn" id="roleSel"></select>
+        <button class="btn" id="langBtn">English</button>
+      </div>
+    </div>
+    <div class="recent" id="recent"></div>
+    <div id="view"></div>
+    <footer id="footer"></footer>
+  </main>
+</div>
+<div class="modal-back" id="modalBack" role="dialog" aria-modal="true"><div class="modal" id="modalBox"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+"use strict";
+/* ============================================================
+   NOVA Group HRMS — standalone static site (GitHub Pages ready)
+   Fictional training company. All data is generated in the
+   browser from a fixed seed; user changes persist in
+   localStorage on this device only. No server, no real data.
+   GOSI / WPS / Qiwa / Nitaqat figures are SIMULATIONS only.
+   ============================================================ */
+const LS_KEY = "nova-hrms-site-v1";
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- deterministic RNG ---------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rnd = mulberry32(20261231);
+const pick = arr => arr[Math.floor(rnd()*arr.length)];
+const ri = (min,max)=>min+Math.floor(rnd()*(max-min+1));
+
+/* ---------- i18n ---------- */
+const T = {
+  ar:{menu:"القائمة",role:"الدور",searchModules:"ابحث عن وحدة…",favorites:"المفضلة",recent:"الأخيرة",
+    fictional:"شركة افتراضية للتدريب — جميع البيانات مختلقة، ولا يوجد اتصال حقيقي بأنظمة حكومية.",
+    simulation:"محاكاة تدريبية فقط — ليست متصلة فعلياً بـ GOSI / مدد / قوى / نطاقات.",
+    employees:"موظف",saudization:"السعودة (تقدير داخلي)",pendingLeaves:"إجازات معلقة",openTasks:"مهام مفتوحة",
+    openRoles:"وظائف شاغرة",payrollCost:"تكلفة الرواتب الشهرية",sar:"ر.س",approve:"اعتماد",reject:"رفض",
+    approved:"معتمدة",rejected:"مرفوضة",pending:"معلقة",add:"إضافة",save:"حفظ",cancel:"إلغاء",close:"إغلاق",
+    searchEmp:"ابحث بالاسم أو الرقم أو الإدارة…",allDept:"كل الإدارات",name:"الاسم",dept:"الإدارة",title:"المسمى",
+    status:"الحالة",salary:"الراتب",hireDate:"تاريخ التعيين",nationality:"الجنسية",saudi:"سعودي",nonSaudi:"غير سعودي",
+    active:"نشط",probation:"فترة تجربة",onLeave:"في إجازة",addEmployee:"إضافة موظف",addTask:"إضافة مهمة",
+    taskTitle:"عنوان المهمة",priority:"الأولوية",high:"عالية",medium:"متوسطة",low:"منخفضة",due:"الاستحقاق",
+    required:"هذا الحقل مطلوب",saved:"تم الحفظ ✓",leaveType:"النوع",annual:"سنوية",sick:"مرضية",emergency:"طارئة",
+    from:"من",to:"إلى",days:"أيام",balance:"الرصيد",present:"حاضر",absent:"غائب",late:"متأخر",remote:"عن بُعد",
+    markAll:"تعليم الكل حاضر",runPayroll:"تشغيل مسير الرواتب (محاكاة)",gross:"الإجمالي",deductions:"الخصومات",net:"الصافي",
+    masked:"مخفي حسب الدور",reset:"إعادة تعيين البيانات",resetDone:"تمت إعادة التعيين",exportCsv:"تصدير CSV",
+    footer:"NOVA Group — نظام تدريبي افتراضي بُني لبناء Portfolio وممارسة عمليات الموارد البشرية. البيانات تُحفظ في متصفحك فقط.",
+    source:"المصدر: بيانات NOVA الافتراضية المولّدة في المتصفح",back:"رجوع إلى صندوق العمل"},
+  en:{menu:"Menu",role:"Role",searchModules:"Search modules…",favorites:"Favorites",recent:"Recent",
+    fictional:"Fictional training company — all data is invented; no real connection to government systems.",
+    simulation:"Training simulation only — not actually connected to GOSI / Mudad / Qiwa / Nitaqat.",
+    employees:"Employees",saudization:"Saudization (internal estimate)",pendingLeaves:"Pending leaves",openTasks:"Open tasks",
+    openRoles:"Open roles",payrollCost:"Monthly payroll cost",sar:"SAR",approve:"Approve",reject:"Reject",
+    approved:"Approved",rejected:"Rejected",pending:"Pending",add:"Add",save:"Save",cancel:"Cancel",close:"Close",
+    searchEmp:"Search name, code or department…",allDept:"All departments",name:"Name",dept:"Department",title:"Title",
+    status:"Status",salary:"Salary",hireDate:"Hire date",nationality:"Nationality",saudi:"Saudi",nonSaudi:"Non-Saudi",
+    active:"Active",probation:"Probation",onLeave:"On leave",addEmployee:"Add employee",addTask:"Add task",
+    taskTitle:"Task title",priority:"Priority",high:"High",medium:"Medium",low:"Low",due:"Due",
+    required:"This field is required",saved:"Saved ✓",leaveType:"Type",annual:"Annual",sick:"Sick",emergency:"Emergency",
+    from:"From",to:"To",days:"days",balance:"Balance",present:"Present",absent:"Absent",late:"Late",remote:"Remote",
+    markAll:"Mark all present",runPayroll:"Run payroll (simulation)",gross:"Gross",deductions:"Deductions",net:"Net",
+    masked:"Masked by role",reset:"Reset data",resetDone:"Data reset",exportCsv:"Export CSV",
+    footer:"NOVA Group — a fictional training HRMS built for portfolio and HR operations practice. Data is stored in your browser only.",
+    source:"Source: fictional NOVA data generated in-browser",back:"Back to Work Inbox"}
+};
+let lang = "ar";
+const t = k => (T[lang][k] || k);
+const L = (ar,en)=> lang==="ar" ? ar : en;
+
+/* ---------- reference data ---------- */
+const DEPARTMENTS = [
+  {id:"hr",ar:"الموارد البشرية",en:"Human Resources",budget:4200000,plan:42},
+  {id:"fin",ar:"المالية",en:"Finance",budget:5100000,plan:55},
+  {id:"it",ar:"تقنية المعلومات",en:"IT",budget:7800000,plan:78},
+  {id:"mkt",ar:"التسويق",en:"Marketing",budget:3600000,plan:44},
+  {id:"sales",ar:"المبيعات",en:"Sales",budget:6400000,plan:96},
+  {id:"ops",ar:"العمليات",en:"Operations",budget:8900000,plan:120},
+  {id:"proc",ar:"المشتريات",en:"Procurement",budget:2900000,plan:30},
+  {id:"cs",ar:"خدمة العملاء",en:"Customer Service",budget:3300000,plan:35}
+];
+const TITLES = ["HR Manager","HR Operations Specialist","Talent Acquisition Specialist","Compensation Analyst","HR Business Partner","Finance Manager","Accountant","Senior Accountant","Financial Analyst","IT Manager","Software Engineer","Senior Software Engineer","QA Engineer","DevOps Engineer","Data Analyst","Marketing Manager","Content Specialist","Digital Marketer","Sales Manager","Sales Executive","Key Account Manager","Operations Manager","Operations Supervisor","Logistics Coordinator","Quality Specialist","Procurement Manager","Procurement Specialist","Buyer","Customer Service Manager","Customer Service Agent","Team Leader","Administrative Assistant","Project Manager","Business Analyst","Office Manager"];
+const FIRST_AR=["أحمد","محمد","خالد","سارة","نورة","فهد","ريم","عبدالله","هند","يوسف","لينا","عمر","دانة","سلطان","منى","طارق","جواهر","بدر","أسماء","راكان"];
+const LAST_AR=["العتيبي","الشهري","القحطاني","الدوسري","المطيري","الحربي","الغامدي","الزهراني","السبيعي","العنزي","الشامسي","النعيمي","الخالدي","الرشيدي","السالم"];
+const FIRST_EN=["James","Priya","Raj","Maria","Chen","Fatima","Ali","Sara","John","Aisha","Vikram","Lena","Omar","Nina","Khalid"];
+const LAST_EN=["Sharma","Khan","Patel","Garcia","Wei","Ahmed","Hassan","Smith","Kumar","Ali","Novak","Reyes"];
+const ROLES=[
+  {id:"hr_manager",ar:"مدير الموارد البشرية",en:"HR Manager",seePay:true},
+  {id:"hr_operations",ar:"عمليات الموارد البشرية",en:"HR Operations",seePay:false},
+  {id:"talent_acquisition",ar:"استقطاب المواهب",en:"Talent Acquisition",seePay:false},
+  {id:"compensation",ar:"التعويضات والمزايا",en:"Compensation & Benefits",seePay:true},
+  {id:"hr_development",ar:"تطوير الموارد البشرية",en:"HR Development",seePay:false},
+  {id:"hr_analyst",ar:"محلل موارد بشرية",en:"HR Analyst",seePay:true},
+  {id:"employee_relations",ar:"علاقات الموظفين",en:"Employee Relations",seePay:false},
+  {id:"manager",ar:"مدير إدارة",en:"Department Manager",seePay:false},
+  {id:"employee",ar:"موظف",en:"Employee",seePay:false}
+];
+
+/* ---------- seeded fictional data (500 employees) ---------- */
+function seedData(){
+  const employees=[];
+  const weights=[42,55,78,44,96,120,30,35]; const totalW=weights.reduce((a,b)=>a+b,0);
+  for(let i=0;i<500;i++){
+    let r=rnd()*totalW, di=0; while(r>weights[di]){r-=weights[di];di++;}
+    const saudi = rnd()<0.60;
+    const name = saudi ? pick(FIRST_AR)+" "+pick(LAST_AR) : pick(FIRST_EN)+" "+pick(LAST_EN);
+    const title = pick(TITLES);
+    const grade = ri(3,12);
+    const salary = Math.round((4500 + grade*1400 + rnd()*3500)/100)*100;
+    const hireYear = ri(2019,2026), hireMonth = ri(1,12);
+    const statusR = rnd();
+    employees.push({code:"NV-"+String(1001+i),name,dept:DEPARTMENTS[di].id,title,grade,salary,saudi,
+      hire:`${hireYear}-${String(hireMonth).padStart(2,"0")}-15`,
+      status: statusR<0.90?"active":(statusR<0.95?"probation":"on_leave"),
+      leaveBalance: ri(4,28), performance: Math.round((2.6+rnd()*2.3)*10)/10,
+      potential: pick(["low","medium","high"])});
+  }
+  const leaves=[], tasks=[], candidates=[], tickets=[], documents=[];
+  const leaveTypes=["annual","sick","emergency"];
+  for(let i=0;i<36;i++){const e=pick(employees);
+    leaves.push({id:"LV-"+(200+i),emp:e.code,name:e.name,type:pick(leaveTypes),
+      from:`2027-01-${String(ri(3,26)).padStart(2,"0")}`,days:ri(1,10),
+      status: i<14?"pending":(rnd()<0.82?"approved":"rejected")});}
+  const taskSeed=[
+    ["مراجعة طلبات الإجازات المعلقة","Review pending leave requests","high"],
+    ["اعتماد مسير رواتب ديسمبر (Maker-Checker)","Approve December payroll (maker-checker)","high"],
+    ["متابعة وثائق تنتهي خلال ٣٠ يوماً","Follow up documents expiring in 30 days","medium"],
+    ["جدولة مقابلات وظيفة أخصائي عمليات HR","Schedule HR Operations Specialist interviews","medium"],
+    ["تحديث خطة القوى العاملة لعام ٢٠٢٧","Update the 2027 workforce plan","low"],
+    ["مراجعة تقرير السعودة الشهري","Review monthly Saudization report","medium"],
+    ["إغلاق تذاكر خدمة الموظفين المتأخرة","Close overdue employee service tickets","high"],
+    ["اعتماد طلبات التدريب للربع الأول","Approve Q1 training requests","low"]];
+  taskSeed.forEach((s,i)=>tasks.push({id:"TSK-"+(i+1),ar:s[0],en:s[1],priority:s[2],
+    due:`2027-01-${String(ri(3,20)).padStart(2,"0")}`,done:i>5}));
+  const stages=["applied","screening","interview","offer","hired"];
+  for(let i=0;i<48;i++) candidates.push({id:"CND-"+(300+i),
+    name: rnd()<0.6?pick(FIRST_AR)+" "+pick(LAST_AR):pick(FIRST_EN)+" "+pick(LAST_EN),
+    role:pick(TITLES),stage:stages[Math.min(4,Math.floor(Math.pow(rnd(),1.4)*5))],score:ri(55,98)});
+  for(let i=0;i<24;i++){const e=pick(employees);
+    tickets.push({id:"TKT-"+(400+i),name:e.name,
+      ar:pick(["استفسار عن رصيد الإجازة","تحديث بيانات بنكية","طلب خطاب تعريف","مشكلة في الحضور","طلب شهادة خبرة"]),
+      en:pick(["Leave balance enquiry","Bank details update","Employment letter request","Attendance issue","Experience certificate"]),
+      status:i<9?"open":(rnd()<0.7?"resolved":"in_progress")});}
+  for(let i=0;i<60;i++){const e=pick(employees);
+    documents.push({id:"DOC-"+(500+i),name:e.name,
+      ar:pick(["عقد عمل","هوية / إقامة","شهادة تأمين طبي","رخصة مهنية"]),en:pick(["Employment contract","ID / Iqama","Medical insurance","Professional licence"]),
+      expiry:`2027-${String(ri(1,12)).padStart(2,"0")}-${String(ri(1,28)).padStart(2,"0")}`});}
+  return {employees,leaves,tasks,candidates,tickets,documents,
+    attendance:{}, payrollRuns:[], audit:[], addedCount:0};
+}
+
+/* ---------- state + persistence ---------- */
+let state;
+try{ const saved=localStorage.getItem(LS_KEY);
+  state = saved ? JSON.parse(saved) : null;
+}catch(e){ state=null; }
+if(!state || !state.employees){ state = seedData(); persist(); }
+lang = state.lang || "ar";
+let role = state.role || "hr_manager";
+let favorites = state.favorites || ["dashboard","inbox","payroll"];
+let recent = state.recent || [];
+let current = "dashboard";
+function persist(){ try{ state.lang=lang; state.role=role; state.favorites=favorites; state.recent=recent;
+  localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+function audit(action){ state.audit.unshift({at:new Date().toISOString(),role,action}); state.audit=state.audit.slice(0,60); }
+const deptName = id => { const d=DEPARTMENTS.find(x=>x.id===id); return d?L(d.ar,d.en):id; };
+const fmt = n => Math.round(n).toLocaleString(lang==="ar"?"ar-SA":"en-US");
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const seePay = () => ROLES.find(r=>r.id===role).seePay;
+const money = n => seePay() ? fmt(n)+" "+t("sar") : "••• "+t("masked");
+
+/* ---------- modules: 31 in 8 groups ---------- */
+const GROUPS=[
+ {ar:"الرئيسية",en:"Main",items:[
+   ["dashboard","لوحة القيادة","Dashboard","🏠"],["inbox","صندوق عمل HR","HR Work Inbox","📥"],
+   ["calendar","التقويم التشغيلي","Operational Calendar","🗓️"],["ai","مساعد HR الذكي","AI HR Assistant","🤖"]]},
+ {ar:"الموظفون",en:"Employees",items:[
+   ["employees","الموظفون","Employees","👥"],["org","الهيكل التنظيمي","Organization Structure","🏢"],
+   ["lifecycle","دورة حياة الموظف","Employee Lifecycle","🔄"],["documents","المستندات","Documents","🗂️"]]},
+ {ar:"الوقت والإجازات",en:"Time & Leave",items:[
+   ["attendance","الحضور","Attendance","⏰"],["leave","الإجازات","Leave","🌴"],
+   ["workflow","سير العمل والموافقات","Workflow & Approvals","✅"]]},
+ {ar:"التوظيف والمواهب",en:"Talent",items:[
+   ["recruitment","التوظيف","Recruitment","🧲"],["succession","التعاقب والمواهب","Succession & Talent","⭐"],
+   ["performance","الأداء","Performance","📈"],["training","التدريب والتطوير","Training & Development","🎓"]]},
+ {ar:"الرواتب والمزايا",en:"Pay & Benefits",items:[
+   ["payroll","الرواتب","Payroll","💳"],["gosi","التأمينات GOSI (محاكاة)","GOSI (Simulation)","🛡️"],
+   ["jobarch","الهيكل الوظيفي والدرجات","Job Architecture & Grades","🪜"],["finance","مالية HR","HR Finance","🧾"]]},
+ {ar:"التخطيط والتحليل",en:"Planning & Analytics",items:[
+   ["workforce","تخطيط القوى العاملة","Workforce Planning","🧭"],["analytics","تحليلات HR","HR Analytics","📊"],
+   ["executive","التقارير التنفيذية","Executive Reporting","📋"],["simulation","محرك المحاكاة","Simulation Engine","🎲"]]},
+ {ar:"الحوكمة",en:"Governance",items:[
+   ["policies","السياسات","Policies","📜"],["privacy","الخصوصية والامتثال","Privacy & Compliance","🔒"],
+   ["er","علاقات الموظفين","Employee Relations","⚖️"],["servicedesk","مكتب الخدمة","HR Service Desk","🎧"],
+   ["baseline","خط الأساس والتدقيق","Baseline & Audit","🔍"]]},
+ {ar:"التطوير",en:"Development",items:[
+   ["portfolio","ملف الإنجاز Portfolio","Portfolio","💼"],["automation","الأتمتة","Automation","⚙️"],
+   ["settings","الإعدادات","Settings","🛠️"]]}
+];
+const MODULES={}; GROUPS.forEach(g=>g.items.forEach(([id,ar,en,ic])=>MODULES[id]={id,ar,en,ic,group:g}));
+const modName=id=>L(MODULES[id].ar,MODULES[id].en);
+
+/* ---------- derived KPIs ---------- */
+function kpis(){
+  const emps=state.employees, active=emps.filter(e=>e.status!=="terminated");
+  const saudis=active.filter(e=>e.saudi).length;
+  return {headcount:active.length, saudis, saudization:Math.round(saudis/active.length*100),
+    pendingLeaves:state.leaves.filter(l=>l.status==="pending").length,
+    openTasks:state.tasks.filter(x=>!x.done).length,
+    openRoles:15, payroll:emps.reduce((s,e)=>s+e.salary,0),
+    avgSalary:emps.reduce((s,e)=>s+e.salary,0)/emps.length,
+    avgPerf:(emps.reduce((s,e)=>s+e.performance,0)/emps.length).toFixed(2)};
+}
+function deptStats(){ return DEPARTMENTS.map(d=>{const es=state.employees.filter(e=>e.dept===d.id);
+  return {...d,count:es.length,saudis:es.filter(e=>e.saudi).length,
+    cost:es.reduce((s,e)=>s+e.salary,0)};}); }
+
+/* ---------- small render helpers ---------- */
+const kpiCard=(label,value,sub)=>`<div class="card kpi"><div class="k-label">${label}</div>
+  <div class="k-value" data-count="${String(value).replace(/[^0-9.]/g,"")}">${value}</div>
+  <div class="k-sub">${sub||""}</div></div>`;
+function barRows(rows){ const max=Math.max(...rows.map(r=>r.value),1);
+  return rows.map((r,i)=>`<div class="bar-row"><span>${esc(r.label)}</span>
+   <div class="bar-track"><div class="bar-fill ${i%2?"striped":""}" style="width:${Math.round(r.value/max*100)}%"></div></div>
+   <b>${esc(r.display)}</b></div>`).join(""); }
+function lineChart(points,label){ const w=560,h=180,p=28,max=Math.max(...points)*1.1,min=Math.min(...points)*0.9;
+  const xy=points.map((v,i)=>[p+i*(w-2*p)/(points.length-1), h-p-(v-min)/(max-min)*(h-2*p)]);
+  const path=xy.map((c,i)=>(i?"L":"M")+c[0].toFixed(1)+","+c[1].toFixed(1)).join(" ");
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="${esc(label)}">
+   <path d="${path}" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+   ${xy.map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="4" fill="#0ea5e9"/>`).join("")}
+   ${xy.map((c,i)=>`<text x="${c[0]}" y="${h-6}" font-size="11" text-anchor="middle" fill="#4a6b8a">${points[i]}</text>`).join("")}</svg>`; }
+function donut(pct,label){ const r=64,c=2*Math.PI*r;
+  return `<svg viewBox="0 0 170 170" width="170" role="img" aria-label="${esc(label)} ${pct}%">
+   <circle cx="85" cy="85" r="${r}" fill="none" stroke="#e0f2fe" stroke-width="20"/>
+   <circle cx="85" cy="85" r="${r}" fill="none" stroke="#2563eb" stroke-width="20" stroke-linecap="round"
+     stroke-dasharray="${(c*pct/100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 85 85)"/>
+   <text x="85" y="82" text-anchor="middle" font-size="30" font-weight="800" fill="#1d4ed8">${pct}%</text>
+   <text x="85" y="106" text-anchor="middle" font-size="12" fill="#4a6b8a">${esc(label)}</text></svg>`; }
+const statusPill=s=>{const map={active:["green",t("active")],probation:["amber",t("probation")],
+  on_leave:["blue",t("onLeave")],pending:["amber",t("pending")],approved:["green",t("approved")],
+  rejected:["red",t("rejected")],open:["amber",L("مفتوحة","Open")],resolved:["green",L("محلولة","Resolved")],
+  in_progress:["blue",L("قيد المعالجة","In progress")]};
+  const m=map[s]||["gray",s]; return `<span class="pill ${m[0]}">${m[1]}</span>`;};
+const initials=n=>n.split(" ").slice(0,2).map(x=>x[0]).join("");
+const personCell=e=>`<div class="person"><span class="avatar">${esc(initials(e.name))}</span>
+  <span><b>${esc(e.name)}</b><small>${e.code} · ${esc(e.title)}</small></span></div>`;
+const simNote=()=>`<div class="note warn">⚠️ ${t("simulation")}</div>`;
+function genericTable(headers,rows){ return `<div class="table-wrap"><table><thead><tr>${
+  headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`; }
+
+/* ---------- views ---------- */
+const VIEWS={};
+VIEWS.dashboard=()=>{const k=kpis(),ds=deptStats();
+  return `<div class="note">🏢 ${t("fictional")}</div>
+  <div class="grid kpis">
+    ${kpiCard(t("employees"),fmt(k.headcount),L("٨ إدارات · ٣٥ مسمى وظيفياً","8 departments · 35 job titles"))}
+    ${kpiCard(t("saudization"),k.saudization+"%",fmt(k.saudis)+" "+L("موظف سعودي","Saudi employees"))}
+    ${kpiCard(t("pendingLeaves"),fmt(k.pendingLeaves),L("بانتظار قرارك","Awaiting your decision"))}
+    ${kpiCard(t("openTasks"),fmt(k.openTasks),L("في صندوق عمل HR","In the HR Work Inbox"))}
+    ${kpiCard(t("openRoles"),fmt(k.openRoles),L("قيد التوظيف","In recruitment"))}
+    ${kpiCard(t("payrollCost"),money(k.payroll),L("إجمالي الرواتب الأساسية","Total base salaries"))}
+  </div>
+  <div class="grid cols2" style="margin-top:16px">
+    <div class="card"><h3>${L("الموظفون حسب الإدارة","Headcount by department")}</h3>
+      ${barRows(ds.map(d=>({label:L(d.ar,d.en),value:d.count,display:fmt(d.count)})))}
+      <div class="legend">${t("source")}</div></div>
+    <div class="card"><h3>${t("saudization")}</h3><div style="text-align:center">${donut(k.saudization,t("saudization"))}</div>
+      <div class="legend">${L("تقدير داخلي للتدريب — ليس تصنيف نطاقات رسمياً.","Internal training estimate — not an official Nitaqat classification.")}</div></div>
+    <div class="card"><h3>${L("نمو عدد الموظفين (١٢ شهراً)","Headcount growth (12 months)")}</h3>
+      ${lineChart([452,458,461,467,470,475,480,484,488,492,496,k.headcount],"headcount")}
+      <div class="legend">${t("source")}</div></div>
+    <div class="card"><h3>${L("أحدث المهام","Latest tasks")}</h3>${taskList(state.tasks.slice(0,5))}</div>
+  </div>`;};
+
+function taskList(tasks){ if(!tasks.length) return `<p>${L("لا مهام.","No tasks.")}</p>`;
+  return tasks.map(x=>`<div class="task ${x.done?"done":""}">
+    <input type="checkbox" data-task="${x.id}" ${x.done?"checked":""} aria-label="${esc(L(x.ar,x.en))}">
+    <div style="flex:1"><span class="t-title"><b>${esc(L(x.ar,x.en))}</b></span>
+    <small>${x.id} · ${t("due")}: ${x.due}</small></div>
+    <span class="pill ${x.priority==="high"?"red":x.priority==="medium"?"amber":"gray"}">${t(x.priority)}</span></div>`).join(""); }
+VIEWS.inbox=()=>`<div class="toolbar"><button class="btn primary" id="addTaskBtn">＋ ${t("addTask")}</button>
+  <span class="crumbs">${fmt(kpis().openTasks)} ${t("openTasks")}</span></div>
+  <div class="card"><h3>📥 ${modName("inbox")}</h3><div id="taskWrap">${taskList(state.tasks)}</div></div>`;
+
+VIEWS.employees=()=>`<div class="toolbar">
+    <input type="search" id="empSearch" placeholder="${t("searchEmp")}" aria-label="${t("searchEmp")}">
+    <select id="empDept" aria-label="${t("dept")}"><option value="">${t("allDept")}</option>
+      ${DEPARTMENTS.map(d=>`<option value="${d.id}">${L(d.ar,d.en)}</option>`).join("")}</select>
+    <button class="btn primary" id="addEmpBtn">＋ ${t("addEmployee")}</button>
+    <button class="btn" id="csvBtn">⬇ ${t("exportCsv")}</button></div>
+  <div class="card"><div class="crumbs" id="empCount"></div><div id="empWrap"></div></div>`;
+function renderEmployees(){ const q=(document.getElementById("empSearch").value||"").trim().toLowerCase();
+  const dep=document.getElementById("empDept").value;
+  const rows=state.employees.filter(e=>(!dep||e.dept===dep)&&
+    (!q||e.name.toLowerCase().includes(q)||e.code.toLowerCase().includes(q)||e.title.toLowerCase().includes(q)));
+  document.getElementById("empCount").textContent=fmt(rows.length)+" "+t("employees");
+  document.getElementById("empWrap").innerHTML=genericTable(
+    [t("name"),t("dept"),t("nationality"),t("status"),t("hireDate"),t("salary"),t("balance")],
+    rows.slice(0,60).map(e=>`<tr><td>${personCell(e)}</td><td>${deptName(e.dept)}</td>
+      <td>${e.saudi?t("saudi"):t("nonSaudi")}</td><td>${statusPill(e.status)}</td>
+      <td>${e.hire}</td><td>${money(e.salary)}</td><td>${fmt(e.leaveBalance)} ${t("days")}</td></tr>`).join("")); }
+
+VIEWS.org=()=>{const ds=deptStats();return `<div class="grid cols2">${ds.map(d=>`
+  <div class="card"><h3>🏢 ${L(d.ar,d.en)}</h3>
+    <p><b>${fmt(d.count)}</b> ${t("employees")} · ${L("سعوديون","Saudis")}: <b>${fmt(d.saudis)}</b>
+    (${Math.round(d.saudis/Math.max(d.count,1)*100)}%)</p>
+    <p class="crumbs">${L("الخطة","Plan")}: ${fmt(d.plan)} · ${L("الميزانية السنوية","Annual budget")}: ${fmt(d.budget)} ${t("sar")}</p>
+    <div class="bar-track" style="margin-top:10px"><div class="bar-fill" style="width:${Math.min(100,Math.round(d.count/d.plan*100))}%"></div></div>
+    <div class="legend">${L("الفعلي مقابل الخطة","Actual vs plan")}: ${fmt(d.count)}/${fmt(d.plan)}</div></div>`).join("")}</div>`;};
+
+VIEWS.leave=()=>`<div class="card"><h3>🌴 ${modName("leave")}</h3>${genericTable(
+  [t("name"),t("leaveType"),t("from"),t("days"),t("status"),""],
+  state.leaves.map(l=>`<tr><td><b>${esc(l.name)}</b><small style="display:block;color:var(--muted)">${l.id} · ${l.emp}</small></td>
+    <td>${t(l.type)}</td><td>${l.from}</td><td>${fmt(l.days)}</td><td>${statusPill(l.status)}</td>
+    <td>${l.status==="pending"?`<button class="btn small primary" data-leave-ok="${l.id}">${t("approve")}</button>
+      <button class="btn small danger" data-leave-no="${l.id}">${t("reject")}</button>`:""}</td></tr>`).join(""))}</div>`;
+
+VIEWS.attendance=()=>{const today=new Date().toISOString().slice(0,10);
+  const rec=state.attendance[today]||{};
+  const sample=state.employees.slice(0,40);
+  const counts={present:0,absent:0,late:0,remote:0};
+  sample.forEach(e=>{counts[rec[e.code]||"present"]++});
+  return `<div class="toolbar"><b>${today}</b>
+    <button class="btn primary" id="markAllBtn">✓ ${t("markAll")}</button>
+    ${Object.keys(counts).map(s=>`<span class="pill blue">${t(s)}: ${fmt(counts[s])}</span>`).join("")}</div>
+  <div class="card">${genericTable([t("name"),t("dept"),t("status")],
+    sample.map(e=>`<tr><td>${personCell(e)}</td><td>${deptName(e.dept)}</td>
+      <td><select data-att="${e.code}" aria-label="${esc(e.name)}">
+        ${["present","absent","late","remote"].map(s=>`<option value="${s}" ${(rec[e.code]||"present")===s?"selected":""}>${t(s)}</option>`).join("")}
+      </select></td></tr>`).join(""))}</div>
+  <p class="legend">${L("عينة ٤٠ موظفاً للعرض؛ تُحفظ التعديلات في متصفحك.","40-employee sample shown; changes save in your browser.")}</p>`;};
+
+VIEWS.recruitment=()=>{const stages=[["applied",L("متقدم","Applied")],["screening",L("فرز","Screening")],
+    ["interview",L("مقابلة","Interview")],["offer",L("عرض","Offer")],["hired",L("تم التعيين","Hired")]];
+  return `<div class="grid kpis">${stages.map(([s,label])=>kpiCard(label,
+    fmt(state.candidates.filter(c=>c.stage===s).length),L("مرشح","candidates"))).join("")}</div>
+  <div class="card" style="margin-top:16px"><h3>🧲 ${L("خط التوظيف","Recruitment pipeline")}</h3>
+  ${genericTable([t("name"),t("title"),L("المرحلة","Stage"),L("التقييم","Score"),""],
+    state.candidates.slice(0,30).map(c=>`<tr><td><b>${esc(c.name)}</b><small style="display:block;color:var(--muted)">${c.id}</small></td>
+      <td>${esc(c.role)}</td><td><span class="pill blue">${stages.find(s=>s[0]===c.stage)[1]}</span></td>
+      <td>${fmt(c.score)}%</td>
+      <td>${c.stage!=="hired"?`<button class="btn small" data-cand="${c.id}">${L("تقديم مرحلة ←","Advance →")}</button>`:"✓"}</td></tr>`).join(""))}</div>`;};
+
+VIEWS.payroll=()=>{const k=kpis();const gosiEmp=Math.round(k.payroll*0.0975),gosiCo=Math.round(k.payroll*0.1175);
+  return simNote()+`<div class="grid kpis">
+    ${kpiCard(L("إجمالي الرواتب","Gross payroll"),money(k.payroll),fmt(k.headcount)+" "+t("employees"))}
+    ${kpiCard(L("حصة الموظف GOSI (محاكاة)","Employee GOSI share (sim)"),money(gosiEmp),"9.75% "+L("تقريبي","approx."))}
+    ${kpiCard(L("حصة الشركة GOSI (محاكاة)","Employer GOSI share (sim)"),money(gosiCo),"11.75% "+L("تقريبي","approx."))}
+    ${kpiCard(L("صافي تقريبي","Approx. net"),money(k.payroll-gosiEmp),L("قبل بدلات وخصومات أخرى","Before other allowances/deductions"))}
+  </div>
+  <div class="toolbar" style="margin-top:16px"><button class="btn primary" id="runPayBtn">▶ ${t("runPayroll")}</button>
+  <span class="crumbs">${L("Maker-Checker: التشغيل مسودة، والاعتماد من مدير HR.","Maker-checker: run is a draft; HR Manager approves.")}</span></div>
+  <div class="card"><h3>💳 ${L("مسيرات الرواتب","Payroll runs")}</h3><div id="payRuns">
+  ${state.payrollRuns.length?genericTable([L("الشهر","Month"),t("employees"),t("gross"),t("net"),t("status")],
+    state.payrollRuns.map(r=>`<tr><td>${r.month}</td><td>${fmt(r.headcount)}</td><td>${money(r.gross)}</td>
+      <td>${money(r.net)}</td><td>${statusPill(r.status)}</td></tr>`).join(""))
+    :`<p>${L("لا مسيرات بعد في هذه النسخة — شغّل أول مسير محاكاة.","No runs yet in this copy — run your first simulation.")}</p>`}
+  </div></div>
+  <div class="card" style="margin-top:16px"><h3>${L("تكلفة الرواتب حسب الإدارة","Payroll cost by department")}</h3>
+  ${barRows(deptStats().map(d=>({label:L(d.ar,d.en),value:d.cost,display:seePay()?fmt(d.cost):"•••"})))}</div>`;};
+
+VIEWS.analytics=()=>{const k=kpis(),ds=deptStats();
+  const bands=[["< 8k",0],["8–12k",0],["12–18k",0],["18k+",0]];
+  state.employees.forEach(e=>{bands[e.salary<8000?0:e.salary<12000?1:e.salary<18000?2:3][1]++});
+  return `<div class="grid kpis">
+    ${kpiCard(L("متوسط الراتب","Average salary"),money(k.avgSalary),"")}
+    ${kpiCard(L("متوسط الأداء","Avg performance"),k.avgPerf,"/ 5")}
+    ${kpiCard(t("saudization"),k.saudization+"%",L("تقدير داخلي","Internal estimate"))}
+    ${kpiCard(L("معدل دوران تقديري","Est. attrition"),"7.4%",L("آخر ١٢ شهراً (افتراضي)","Last 12 months (fictional)"))}
+  </div><div class="grid cols2" style="margin-top:16px">
+    <div class="card"><h3>${L("توزيع الرواتب","Salary distribution")}</h3>
+      ${barRows(bands.map(b=>({label:b[0],value:b[1],display:fmt(b[1])})))}
+      <div class="legend">${t("source")}</div></div>
+    <div class="card"><h3>${L("السعودة حسب الإدارة","Saudization by department")}</h3>
+      ${barRows(ds.map(d=>({label:L(d.ar,d.en),value:Math.round(d.saudis/Math.max(d.count,1)*100),
+        display:Math.round(d.saudis/Math.max(d.count,1)*100)+"%"})))}
+      <div class="legend">${L("تقدير داخلي — ليس تصنيف نطاقات.","Internal estimate — not a Nitaqat classification.")}</div></div>
+  </div>`;};
+
+/* remaining modules: real derived views, lighter than the core */
+VIEWS.calendar=()=>`<div class="card"><h3>🗓️ ${modName("calendar")}</h3>${genericTable(
+  [L("الإيقاع","Cadence"),L("المهمة","Item"),L("المسؤول","Owner")],
+  [[L("يومي","Daily"),L("مراجعة صندوق العمل والموافقات","Review inbox & approvals"),"HR Operations"],
+   [L("شهري","Monthly"),L("مسير الرواتب ومطابقة الحضور","Payroll run & attendance reconciliation"),"Compensation"],
+   [L("شهري","Monthly"),L("تقرير السعودة والوثائق المنتهية","Saudization & expiring documents report"),"HR Analyst"],
+   [L("ربع سنوي","Quarterly"),L("مراجعة الأداء والمواهب Nine-Box","Performance & Nine-Box talent review"),"HR Development"],
+   [L("سنوي","Annual"),L("خطة القوى العاملة والميزانية","Workforce plan & manpower budget"),"HR Manager"]]
+   .map(r=>`<tr><td><span class="pill blue">${r[0]}</span></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join(""))}</div>`;
+
+VIEWS.ai=()=>{const k=kpis();return `<div class="note">🤖 ${L(
+  "مساعد تدريبي يلخّص من بيانات NOVA الافتراضية فقط، ويُظهر مصدر كل رقم. لا يتخذ قرارات توظيف/فصل/تقييم نهائية.",
+  "Training assistant summarising fictional NOVA data only, with a source per figure. It makes no final hiring/firing/evaluation decisions.")}</div>
+  <div class="card"><h3>${L("ملخص اليوم","Today's summary")}</h3>
+  <ul style="padding-inline-start:20px;display:grid;gap:8px">
+    <li>${L("عدد الموظفين","Headcount")}: <b>${fmt(k.headcount)}</b> — ${t("source")}</li>
+    <li>${t("saudization")}: <b>${k.saudization}%</b> (${fmt(k.saudis)}/${fmt(k.headcount)})</li>
+    <li>${t("pendingLeaves")}: <b>${fmt(k.pendingLeaves)}</b> · ${t("openTasks")}: <b>${fmt(k.openTasks)}</b></li>
+    <li>${L("توصية: راجعي الإجازات المعلقة أولاً، ثم مهام الأولوية العالية.","Recommendation: clear pending leaves first, then high-priority tasks.")}</li>
+  </ul>
+  <div class="toolbar" style="margin-top:14px"><button class="btn primary" id="aiTaskBtn">＋ ${L("تحويل التوصية إلى مهمة","Turn recommendation into a task")}</button></div></div>`;};
+
+VIEWS.lifecycle=()=>`<div class="grid cols2">
+  ${[[L("التعيين والتهيئة","Onboarding"),L("عقد، وثائق، عهد، تدريب تعريفي، فترة تجربة ٩٠ يوماً.","Contract, documents, assets, induction, 90-day probation.")],
+     [L("النقل والترقية","Transfer & promotion"),L("طلب عبر سير العمل باعتماد متعدد المستويات.","Via multi-level workflow approval.")],
+     [L("إنهاء الخدمة","Offboarding"),L("إخلاء طرف، استرداد عهد، تسوية نهائية ونهاية خدمة (مواد ٨٤–٨٨ — حساب تدريبي).","Clearance, asset return, final settlement & EOSB (Arts. 84–88 — training calculation).")],
+     [L("الأرشفة","Archiving"),L("إغلاق صلاحيات وأرشفة ملف الموظف.","Access closure and file archiving.")]]
+    .map(c=>`<div class="card"><h3>${c[0]}</h3><p>${c[1]}</p></div>`).join("")}</div>
+  <div class="card" style="margin-top:16px"><h3>${L("حاسبة نهاية خدمة تدريبية","EOSB training calculator")}</h3>
+    <div class="toolbar"><label>${L("الراتب الشهري","Monthly salary")} <input type="number" id="eosbSalary" value="10000" min="0" style="padding:10px;border:1px solid var(--line);border-radius:12px"></label>
+    <label>${L("سنوات الخدمة","Years of service")} <input type="number" id="eosbYears" value="5" min="0" step="0.5" style="padding:10px;border:1px solid var(--line);border-radius:12px"></label>
+    <button class="btn primary" id="eosbBtn">${L("احسب","Calculate")}</button><b id="eosbOut"></b></div>
+    <p class="legend">${L("تقريبي للتدريب: نصف راتب عن كل سنة من أول ٥، وراتب كامل عما زاد (مادة ٨٤). تحققي من النص الرسمي قبل أي استخدام فعلي.",
+      "Training approximation: half a month per year for the first 5, a full month beyond (Art. 84). Verify against the official text before real use.")}</p></div>`;
+
+VIEWS.documents=()=>{const soon=state.documents.filter(d=>d.expiry<"2027-04-01");
+  return `<div class="note warn">⏳ ${fmt(soon.length)} ${L("وثيقة تنتهي قبل أبريل ٢٠٢٧","documents expire before April 2027")}</div>
+  <div class="card">${genericTable([t("name"),L("الوثيقة","Document"),L("الانتهاء","Expiry"),t("status")],
+    state.documents.slice(0,40).map(d=>`<tr><td><b>${esc(d.name)}</b><small style="display:block;color:var(--muted)">${d.id}</small></td>
+      <td>${L(d.ar,d.en)}</td><td>${d.expiry}</td>
+      <td>${d.expiry<"2027-04-01"?`<span class="pill amber">${L("تنتهي قريباً","Expiring soon")}</span>`:`<span class="pill green">${L("سارية","Valid")}</span>`}</td></tr>`).join(""))}</div>`;};
+
+VIEWS.workflow=()=>`<div class="card"><h3>✅ ${modName("workflow")}</h3>${genericTable(
+  [L("الطلب","Request"),L("الخطوات","Steps"),"SLA",t("status")],
+  [[L("تعديل راتب","Salary adjustment"),"Manager → Compensation → HR Manager","3 "+t("days"),"pending"],
+   [L("طلب توظيف","Recruitment requisition"),"Manager → Finance → HR Manager","5 "+t("days"),"pending"],
+   [L("ترقية","Promotion"),"Manager → HR Development → HR Manager","7 "+t("days"),"approved"],
+   [L("نقل داخلي","Internal transfer"),"Manager → HR Operations","4 "+t("days"),"approved"]]
+   .map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${statusPill(r[3])}</td></tr>`).join(""))}
+  <p class="legend">${L("يدعم: تفويض، تصعيد عند تجاوز SLA، إرجاع للتصحيح، سجل كامل. (عرض مبسّط في نسخة الموقع)",
+    "Supports delegation, SLA escalation, return-for-correction, full history. (Simplified in the site version)")}</p></div>`;
+
+VIEWS.succession=()=>{const boxes={};["low","medium","high"].forEach(p=>["low","medium","high"].forEach(q=>boxes[p+"-"+q]=0));
+  state.employees.forEach(e=>{const perf=e.performance>=4.2?"high":e.performance>=3.4?"medium":"low";
+    boxes[e.potential+"-"+perf]++});
+  const label={low:L("منخفض","Low"),medium:L("متوسط","Medium"),high:L("عالٍ","High")};
+  return `<div class="card"><h3>⭐ Nine-Box — ${L("الإمكانات × الأداء","Potential × Performance")}</h3>
+  <div class="ninebox">${["high","medium","low"].map(p=>["low","medium","high"].map(q=>
+    `<div><b>${fmt(boxes[p+"-"+q])}</b>${L("إمكانات","Potential")} ${label[p]} · ${L("أداء","Perf.")} ${label[q]}</div>`).join("")).join("")}</div>
+  <p class="legend">${t("source")}</p></div>
+  <div class="card" style="margin-top:16px"><h3>${L("وظائف حرجة وخطط تعاقب","Critical roles & succession plans")}</h3>
+  ${genericTable([t("title"),L("خلفاء جاهزون","Ready successors"),L("الجاهزية","Readiness")],
+    [["HR Manager","2",L("جاهز الآن / خلال سنة","Ready now / in 1 year")],
+     ["Finance Manager","1",L("خلال سنة","In 1 year")],["IT Manager","3",L("جاهز الآن","Ready now")],
+     ["Operations Manager","2",L("خلال سنتين","In 2 years")]]
+     .map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join(""))}</div>`;};
+
+VIEWS.performance=()=>{const top=[...state.employees].sort((a,b)=>b.performance-a.performance).slice(0,10);
+  return `<div class="grid kpis">${kpiCard(L("متوسط الأداء","Avg performance"),kpis().avgPerf,"/ 5")}
+    ${kpiCard(L("تقييمات مكتملة","Reviews completed"),fmt(state.employees.length),L("دورة ٢٠٢٦","2026 cycle"))}
+    ${kpiCard(L("أداء متميز (٤.٥+)","Top performers (4.5+)"),
+      fmt(state.employees.filter(e=>e.performance>=4.5).length),"")}</div>
+  <div class="card" style="margin-top:16px"><h3>📈 ${L("أعلى ١٠ أداءً","Top 10 performers")}</h3>
+  ${genericTable([t("name"),t("dept"),L("التقييم","Rating")],
+    top.map(e=>`<tr><td>${personCell(e)}</td><td>${deptName(e.dept)}</td><td><b>${e.performance}</b> / 5</td></tr>`).join(""))}</div>`;};
+
+VIEWS.training=()=>`<div class="card"><h3>🎓 ${modName("training")}</h3>${genericTable(
+  [L("الدورة","Course"),L("المسجلون","Enrolled"),L("الإكمال","Completion"),"ROI"],
+  [[L("Excel متقدم وتحليل بيانات","Advanced Excel & data analysis"),"86","78%","—"],
+   [L("قانون العمل السعودي","Saudi Labor Law"),"64","91%","—"],
+   [L("منصات قوى ومدد والتأمينات","Qiwa, Mudad & GOSI platforms"),"52","84%","—"],
+   [L("قيادة فرق","Team leadership"),"38","67%","—"]]
+   .map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join(""))}
+  <p class="legend">${L("ROI يُحسب من تقديرات منفعة قابلة للتعديل في النسخة الكاملة.","ROI uses editable benefit estimates in the full version.")}</p></div>`;
+
+VIEWS.gosi=()=>simNote()+`<div class="card"><h3>🛡️ ${modName("gosi")}</h3>
+  <p>${L("محرك قواعد مؤرخ حسب: تاريخ أول اشتراك، نوع التغطية، الجنسية، الأجر الخاضع، وتاريخ سريان النسب — مع سجل تاريخي لا يُستبدل. النسب أدناه أمثلة تدريبية قابلة للتعديل؛ تحققي من المصدر الرسمي دائماً.",
+    "Dated rules engine by first-subscription date, coverage, nationality, contributory wage and rate effective dates — with preserved history. Rates below are editable training examples; always verify officially.")}</p>
+  ${genericTable([L("الفئة","Category"),L("الموظف","Employee"),L("الشركة","Employer"),L("السريان","Effective")],
+    [[L("سعودي — نظام جديد","Saudi — new system"),"9.75%","11.75%","2025-07"],
+     [L("سعودي — نظام سابق","Saudi — previous system"),"9.75%","11.75%","—"],
+     [L("غير سعودي — مخاطر مهنية","Non-Saudi — occupational hazards"),"0%","2%","—"]]
+     .map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join(""))}</div>`;
+
+VIEWS.jobarch=()=>`<div class="card"><h3>🪜 ${modName("jobarch")}</h3>${genericTable(
+  [L("الدرجة","Grade"),"Min","Midpoint","Max",L("موظفون","Employees"),"Compa-ratio"],
+  Array.from({length:10},(_,i)=>i+3).map(g=>{const es=state.employees.filter(e=>e.grade===g);
+    const mid=4500+g*1400+1750; const avg=es.length?es.reduce((s,e)=>s+e.salary,0)/es.length:0;
+    return `<tr><td><b>G${g}</b></td><td>${money(mid*0.8)}</td><td>${money(mid)}</td><td>${money(mid*1.25)}</td>
+      <td>${fmt(es.length)}</td><td>${es.length?(avg/mid).toFixed(2):"—"}</td></tr>`}).join(""))}</div>`;
+
+VIEWS.finance=()=>{const ds=deptStats();return `<div class="card"><h3>🧾 ${modName("finance")}</h3>
+  ${genericTable([t("dept"),L("ميزانية سنوية","Annual budget"),L("تكلفة رواتب سنوية","Annual payroll"),L("المتبقي","Remaining")],
+    ds.map(d=>{const annual=d.cost*12;return `<tr><td><b>${L(d.ar,d.en)}</b></td><td>${fmt(d.budget)}</td>
+      <td>${seePay()?fmt(annual):"•••"}</td><td>${seePay()?fmt(d.budget-annual):"•••"}</td></tr>`}).join(""))}
+  <p class="legend">${L("أرقام افتراضية للتدريب؛ المخصصات والقيود المحاسبية كاملة في نسخة Muse.",
+    "Fictional training figures; provisions and journals are complete in the Muse version.")}</p></div>`;};
+
+VIEWS.workforce=()=>{const ds=deptStats();return `<div class="card"><h3>🧭 ${modName("workforce")}</h3>
+  ${genericTable([t("dept"),L("الخطة","Plan"),L("الفعلي","Actual"),L("الفرق","Variance")],
+    ds.map(d=>`<tr><td><b>${L(d.ar,d.en)}</b></td><td>${fmt(d.plan)}</td><td>${fmt(d.count)}</td>
+      <td><span class="pill ${d.count>=d.plan?"green":"amber"}">${d.count-d.plan>0?"+":""}${fmt(d.count-d.plan)}</span></td></tr>`).join(""))}</div>`;};
+
+VIEWS.executive=()=>{const k=kpis();return `<div class="card"><h3>📋 ${modName("executive")}</h3>
+  <ul style="padding-inline-start:20px;display:grid;gap:8px">
+    <li>${L("القوى العاملة","Workforce")}: <b>${fmt(k.headcount)}</b> · ${t("saudization")}: <b>${k.saudization}%</b></li>
+    <li>${L("تكلفة رواتب شهرية","Monthly payroll")}: <b>${money(k.payroll)}</b></li>
+    <li>${L("وظائف شاغرة","Open roles")}: <b>${fmt(k.openRoles)}</b> · ${t("pendingLeaves")}: <b>${fmt(k.pendingLeaves)}</b></li>
+    <li>${L("مخاطر: وثائق تنتهي قريباً وإجازات معلقة تحتاج قراراً.","Risks: expiring documents and pending leaves need decisions.")}</li>
+  </ul><p class="legend">${t("source")} · ${L("كل رقم قابل للتتبع لمصدره وطريقة حسابه.","Every figure is traceable to source and method.")}</p></div>`;};
+
+VIEWS.simulation=()=>`<div class="card"><h3>🎲 ${modName("simulation")}</h3>
+  <p>${L("أحداث مترابطة تُقترح ثم تُعتمد فتنشئ مهام وتحدّث السجلات والتقارير: استقالة، تعيين، ترقية، تغيير راتب، انتهاء وثيقة، طلب توظيف، غياب، شكوى، تجاوز ميزانية.",
+    "Linked events are proposed, approved, then create tasks and update records/reports: resignation, hire, promotion, salary change, document expiry, requisition, absence, grievance, budget overrun.")}</p>
+  <div class="toolbar" style="margin-top:14px"><button class="btn primary" id="simBtn">▶ ${L("محاكاة حدث: استقالة موظف","Simulate: employee resignation")}</button></div>
+  <p class="legend">${L("في نسخة الموقع ينشئ الحدث مهاماً حقيقية في صندوق العمل.","In the site version the event creates real inbox tasks.")}</p></div>`;
+
+VIEWS.policies=()=>`<div class="card"><h3>📜 ${modName("policies")}</h3>${genericTable(
+  [L("السياسة","Policy"),L("الإصدار","Version"),L("إقرار الموظفين","Acknowledged")],
+  [[L("سياسة الإجازات","Leave policy"),"v3.2","94%"],[L("مدونة السلوك","Code of conduct"),"v2.0","98%"],
+   [L("حماية البيانات الشخصية PDPL","PDPL data protection"),"v1.4","89%"],
+   [L("العمل عن بُعد","Remote work"),"v1.1","76%"]]
+   .map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join(""))}</div>`;
+
+VIEWS.privacy=()=>`<div class="note">🔒 ${L("مراعاة PDPL: تقليل البيانات، صلاحيات حسب الدور، سجل وصول، وموافقات تصدير. جرّبي تغيير الدور بالأعلى لتري إخفاء الرواتب.",
+  "PDPL-aware: data minimisation, role-based access, access log, export approvals. Switch the role above to see salary masking.")}</div>
+  <div class="card"><h3>${L("سجل الوصول (جلستك)","Access log (your session)")}</h3>
+  ${state.audit.length?genericTable([L("الوقت","Time"),t("role"),L("الإجراء","Action")],
+    state.audit.slice(0,20).map(a=>`<tr><td>${a.at.slice(0,16).replace("T"," ")}</td><td>${a.role}</td><td>${esc(a.action)}</td></tr>`).join(""))
+   :`<p>${L("لا إجراءات مسجلة بعد في هذه الجلسة.","No actions logged yet this session.")}</p>`}</div>`;
+
+VIEWS.er=()=>`<div class="note warn">⚖️ ${L("قضايا علاقات الموظفين سرية: التفاصيل لمدير HR وعلاقات الموظفين فقط، وكل اطلاع مسجل. (أعداد فقط في نسخة الموقع)",
+  "ER cases are confidential: details for HR Manager & Employee Relations only, every view logged. (Counts only in the site version)")}</div>
+  <div class="grid kpis">${kpiCard(L("قضايا مفتوحة","Open cases"),"3","")}
+  ${kpiCard(L("قيد التحقيق","Under investigation"),"2","")}${kpiCard(L("مغلقة هذا العام","Closed this year"),"7","")}</div>`;
+
+VIEWS.servicedesk=()=>`<div class="card"><h3>🎧 ${modName("servicedesk")}</h3>${genericTable(
+  [t("name"),L("الطلب","Request"),t("status"),""],
+  state.tickets.map(x=>`<tr><td><b>${esc(x.name)}</b><small style="display:block;color:var(--muted)">${x.id}</small></td>
+    <td>${L(x.ar,x.en)}</td><td>${statusPill(x.status)}</td>
+    <td>${x.status!=="resolved"?`<button class="btn small" data-ticket="${x.id}">${L("حلّ","Resolve")}</button>`:"✓"}</td></tr>`).join(""))}</div>`;
+
+VIEWS.baseline=()=>{const k=kpis();return `<div class="card"><h3>🔍 ${modName("baseline")}</h3>
+  ${genericTable([L("الفحص","Check"),L("النتيجة","Result")],
+    [[L("الموظفون النشطون","Active employees"),fmt(k.headcount)],
+     [L("السعوديون","Saudis"),fmt(k.saudis)+" ("+k.saudization+"%)"],
+     [L("الإدارات / المسميات","Departments / titles"),"8 / 35"],
+     [L("أكواد مكررة","Duplicate codes"),"0"],
+     [L("الوحدات","Modules"),"31 "+L("في ٨ مجموعات","in 8 groups")],
+     [L("تكامل حكومي","Government integration"),L("محاكاة موسومة فقط — لا اتصال فعلي","Labelled simulation only — no real connection")]]
+     .map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join(""))}</div>`;};
+
+VIEWS.portfolio=()=>`<div class="grid cols2">${["BRD","SRS","System Architecture","Database Schema",
+  "Process Maps","Workflow Diagrams","HR Policies","Testing Documentation","Security Documentation",
+  "Analytics Reports","Project Demonstrations"].map(d=>`<div class="card"><h3>💼 ${d}</h3>
+  <p class="crumbs">${L("وثيقة Portfolio مولّدة من بيانات NOVA في نسخة Muse الكاملة.","Portfolio document generated from NOVA data in the full Muse version.")}</p></div>`).join("")}</div>
+  <div class="card" style="margin-top:16px"><h3>${L("دراسات حالة","Case studies")}</h3>
+  ${genericTable([L("الحالة","Case"),L("المشكلة ← الإجراء ← النتيجة","Problem → Action → Result")],
+    [[L("تحسين التوظيف","Recruitment improvement"),L("بطء فرز ← خط مراحل واضح ← زمن تعيين أقصر","Slow screening → clear pipeline → faster time-to-fill")],
+     [L("مطابقة الرواتب","Payroll reconciliation"),L("فروقات حضور ← مطابقة قبل المسير ← أخطاء أقل","Attendance gaps → pre-payroll matching → fewer errors")],
+     [L("تحليل الدوران","Turnover analysis"),L("دوران مرتفع بإدارة ← تحليل أسباب ← خطة احتفاظ","High dept. turnover → root-cause analysis → retention plan")],
+     [L("مراقبة السعودة","Saudization monitoring"),L("لا رؤية شهرية ← مؤشر داخلي ← قرارات توظيف موجهة","No monthly view → internal KPI → targeted hiring")]]
+     .map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join(""))}</div>`;
+
+VIEWS.automation=()=>`<div class="card"><h3>⚙️ ${modName("automation")}</h3>${genericTable(
+  [L("القاعدة","Rule"),L("المشغّل","Trigger"),t("status")],
+  [[L("تنبيه وثائق منتهية","Expiring documents alert"),L("انتهاء خلال ٣٠ يوماً","Expiry within 30 days"),"approved"],
+   [L("تصعيد موافقات متأخرة","Overdue approvals escalation"),"SLA", "approved"],
+   [L("تذكير إجازات معلقة","Pending leave reminder"),L("أكثر من ٣ أيام","Over 3 days"),"approved"],
+   [L("تنبيه تجاوز ميزانية","Budget overrun alert"),L("تجاوز الخطة","Over plan"),"pending"]]
+   .map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${statusPill(r[2])}</td></tr>`).join(""))}
+  <div class="toolbar" style="margin-top:14px"><button class="btn primary" id="autoBtn">▶ ${L("تشغيل القواعد الآن","Run rules now")}</button></div>
+  <p class="legend">${L("تشغيل يدوي داخل الموقع ينشئ مهاماً حقيقية دون تكرار. لا مجدول خارجي.","Manual in-site run creating deduplicated real tasks. No external scheduler.")}</p></div>`;
+
+VIEWS.settings=()=>`<div class="card"><h3>🛠️ ${modName("settings")}</h3>
+  <p style="margin-bottom:14px">${L("اللغة والدور من الشريط العلوي. بياناتك محفوظة في متصفح هذا الجهاز فقط (localStorage).",
+    "Language and role are in the top bar. Your data is stored in this device's browser only (localStorage).")}</p>
+  <button class="btn danger" id="resetBtn">↺ ${t("reset")}</button></div>`;
+
+/* ---------- shell ---------- */
+const $=id=>document.getElementById(id);
+function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"),2600);}
+function badgeFor(id){ if(id==="inbox")return kpis().openTasks;
+  if(id==="leave")return kpis().pendingLeaves;
+  if(id==="servicedesk")return state.tickets.filter(x=>x.status==="open").length; return 0; }
+function navRow(id){const m=MODULES[id],b=badgeFor(id);
+  return `<div class="nav-row"><button class="nav-item ${current===id?"active":""}" data-nav="${id}">
+    <span class="ic" aria-hidden="true">${m.ic}</span><span class="lbl">${modName(id)}</span>
+    ${b?`<span class="badge">${fmt(b)}</span>`:""}</button>
+    <button class="star ${favorites.includes(id)?"on":""}" data-star="${id}"
+      aria-label="${t("favorites")}: ${modName(id)}">${favorites.includes(id)?"★":"☆"}</button></div>`;}
+function renderSidebar(filter=""){ const q=filter.trim().toLowerCase();
+  const match=id=>!q||MODULES[id].ar.includes(q)||MODULES[id].en.toLowerCase().includes(q);
+  $("sidebar").innerHTML=`
+   <div class="brand"><div class="logo">N</div><div><h1>NOVA Group</h1>
+     <p>${L("نظام إدارة الموارد البشرية","Enterprise HRMS")}</p></div></div>
+   <div class="fictional">🏢 ${t("fictional")}</div>
+   <input class="side-search" id="sideSearch" type="search" placeholder="${t("searchModules")}"
+     aria-label="${t("searchModules")}" value="${esc(filter)}">
+   ${favorites.length?`<div class="group"><div class="group-head"><span>★ ${t("favorites")}</span></div>
+     <div class="group-items">${favorites.filter(match).map(navRow).join("")}</div></div>`:""}
+   ${GROUPS.map((g,gi)=>{const items=g.items.map(i=>i[0]).filter(match); if(!items.length)return "";
+     return `<div class="group" data-group="${gi}">
+       <button class="group-head" data-group-toggle="${gi}" aria-expanded="true">
+         <span>${L(g.ar,g.en)}</span><span class="chev">▾</span></button>
+       <div class="group-items">${items.map(navRow).join("")}</div></div>`}).join("")}`;
+  const s=$("sideSearch");
+  s.addEventListener("input",()=>{const v=s.value,pos=s.selectionStart;renderSidebar(v);
+    const n=$("sideSearch");n.focus();n.setSelectionRange(pos,pos);});
+  document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>go(b.dataset.nav));
+  document.querySelectorAll("[data-star]").forEach(b=>b.onclick=e=>{e.stopPropagation();
+    const id=b.dataset.star;
+    favorites=favorites.includes(id)?favorites.filter(f=>f!==id):[...favorites,id];
+    persist();renderSidebar($("sideSearch").value);});
+  document.querySelectorAll("[data-group-toggle]").forEach(b=>b.onclick=()=>{
+    const g=b.closest(".group");g.classList.toggle("closed");
+    b.setAttribute("aria-expanded",String(!g.classList.contains("closed")));});
+}
+function renderRecent(){ $("recent").innerHTML = recent.length?
+  `<span class="crumbs">${t("recent")}:</span>`+recent.slice(0,5).map(id=>
+   `<button class="chip" data-recent="${id}">${MODULES[id].ic} ${modName(id)}</button>`).join(""):"";
+  document.querySelectorAll("[data-recent]").forEach(b=>b.onclick=()=>go(b.dataset.recent)); }
+function animateIn(){ if(reducedMotion||!window.gsap) return;
+  gsap.fromTo("#view .card, #view .kpi",{y:14,opacity:0.35},{y:0,opacity:1,duration:.45,stagger:.05,ease:"power2.out",clearProps:"transform,opacity"});
+  document.querySelectorAll(".k-value[data-count]").forEach(el=>{
+    const target=parseFloat(el.dataset.count); if(!isFinite(target)||target<10) return;
+    const obj={v:0}, suffix=el.textContent.replace(/[0-9.,٠-٩]/g,"").trim();
+    gsap.to(obj,{v:target,duration:.8,ease:"power1.out",
+      onUpdate:()=>{el.textContent=fmt(obj.v)+(suffix?" "+suffix:"")},
+      onComplete:()=>{el.textContent=fmt(target)+(suffix?" "+suffix:"")}});}); }
+function go(id){ current=id;
+  recent=[id,...recent.filter(r=>r!==id)].slice(0,6); persist();
+  $("pageTitle").textContent=MODULES[id].ic+" "+modName(id);
+  $("crumbs").textContent=L(MODULES[id].group.ar,MODULES[id].group.en)+" · NOVA Group";
+  $("view").innerHTML=(VIEWS[id]||VIEWS.dashboard)();
+  $("sidebar").classList.remove("open");
+  renderSidebar(); renderRecent(); bindView(); animateIn();
+  $("main").scrollTop=0; window.scrollTo(0,0); }
+
+/* ---------- modal ---------- */
+function openModal(html){$("modalBox").innerHTML=html;$("modalBack").classList.add("open");
+  const f=$("modalBox").querySelector("input,select,textarea,button"); if(f)f.focus();}
+function closeModal(){$("modalBack").classList.remove("open");}
+$("modalBack").addEventListener("click",e=>{if(e.target.id==="modalBack")closeModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+function field(id,label,inner){return `<div class="field" id="f-${id}"><label for="${id}">${label}</label>
+  ${inner}<div class="err" role="alert">${t("required")}</div></div>`;}
+function addTaskModal(){ openModal(`<h3>＋ ${t("addTask")}</h3>
+  ${field("taskTitle",t("taskTitle"),`<input id="taskTitle" type="text">`)}
+  ${field("taskPri",t("priority"),`<select id="taskPri"><option value="high">${t("high")}</option>
+    <option value="medium" selected>${t("medium")}</option><option value="low">${t("low")}</option></select>`)}
+  <div class="modal-actions"><button class="btn" onclick="closeModal()">${t("cancel")}</button>
+  <button class="btn primary" id="taskSave">${t("save")}</button></div>`);
+  $("taskSave").onclick=()=>{const v=$("taskTitle").value.trim();
+    if(!v){$("f-taskTitle").classList.add("invalid");$("taskTitle").focus();return;}
+    state.tasks.unshift({id:"TSK-"+Date.now().toString().slice(-6),ar:v,en:v,
+      priority:$("taskPri").value,due:new Date().toISOString().slice(0,10),done:false});
+    audit("add task");persist();closeModal();toast(t("saved"));go("inbox");}; }
+function addEmpModal(){ openModal(`<h3>＋ ${t("addEmployee")}</h3>
+  ${field("empName",t("name"),`<input id="empName" type="text">`)}
+  ${field("empDeptF",t("dept"),`<select id="empDeptF">${DEPARTMENTS.map(d=>
+    `<option value="${d.id}">${L(d.ar,d.en)}</option>`).join("")}</select>`)}
+  ${field("empTitle",t("title"),`<input id="empTitle" type="text" value="HR Operations Specialist">`)}
+  ${field("empNat",t("nationality"),`<select id="empNat"><option value="1">${t("saudi")}</option>
+    <option value="0">${t("nonSaudi")}</option></select>`)}
+  <div class="modal-actions"><button class="btn" onclick="closeModal()">${t("cancel")}</button>
+  <button class="btn primary" id="empSave">${t("save")}</button></div>`);
+  $("empSave").onclick=()=>{const v=$("empName").value.trim();
+    if(!v){$("f-empName").classList.add("invalid");$("empName").focus();return;}
+    state.addedCount=(state.addedCount||0)+1;
+    state.employees.unshift({code:"NV-"+(9000+state.addedCount),name:v,dept:$("empDeptF").value,
+      title:$("empTitle").value.trim()||"Specialist",grade:6,salary:9000,saudi:$("empNat").value==="1",
+      hire:new Date().toISOString().slice(0,10),status:"probation",leaveBalance:21,performance:3.5,potential:"medium"});
+    audit("add employee");persist();closeModal();toast(t("saved"));go("employees");}; }
+
+/* ---------- per-view bindings ---------- */
+function bindView(){
+  document.querySelectorAll("[data-task]").forEach(c=>c.onchange=()=>{
+    const x=state.tasks.find(y=>y.id===c.dataset.task); if(x){x.done=c.checked;audit("task "+x.id+" done="+x.done);persist();go(current);}});
+  document.querySelectorAll("[data-leave-ok],[data-leave-no]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.leaveOk||b.dataset.leaveNo, ok=!!b.dataset.leaveOk;
+    const l=state.leaves.find(x=>x.id===id); if(!l)return;
+    l.status=ok?"approved":"rejected";
+    if(ok&&l.type==="annual"){const e=state.employees.find(x=>x.code===l.emp);
+      if(e)e.leaveBalance=Math.max(0,e.leaveBalance-l.days);}
+    audit("leave "+id+" "+l.status);persist();toast(t("saved"));go("leave");});
+  document.querySelectorAll("[data-cand]").forEach(b=>b.onclick=()=>{
+    const stages=["applied","screening","interview","offer","hired"];
+    const c=state.candidates.find(x=>x.id===b.dataset.cand); if(!c)return;
+    c.stage=stages[Math.min(4,stages.indexOf(c.stage)+1)];
+    if(c.stage==="hired"){state.addedCount=(state.addedCount||0)+1;
+      state.employees.unshift({code:"NV-"+(9000+state.addedCount),name:c.name,dept:"hr",title:c.role,
+        grade:6,salary:9500,saudi:true,hire:new Date().toISOString().slice(0,10),status:"probation",
+        leaveBalance:21,performance:3.5,potential:"high"});}
+    audit("candidate "+c.id+" → "+c.stage);persist();toast(t("saved"));go("recruitment");});
+  document.querySelectorAll("[data-ticket]").forEach(b=>b.onclick=()=>{
+    const x=state.tickets.find(y=>y.id===b.dataset.ticket);
+    if(x){x.status="resolved";audit("ticket "+x.id+" resolved");persist();toast(t("saved"));go("servicedesk");}});
+  document.querySelectorAll("[data-att]").forEach(s=>s.onchange=()=>{
+    const today=new Date().toISOString().slice(0,10);
+    state.attendance[today]=state.attendance[today]||{};
+    state.attendance[today][s.dataset.att]=s.value;persist();go("attendance");});
+  const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn;};
+  on("addTaskBtn",addTaskModal); on("addEmpBtn",addEmpModal);
+  on("markAllBtn",()=>{const today=new Date().toISOString().slice(0,10);
+    state.attendance[today]={};audit("mark all present");persist();toast(t("saved"));go("attendance");});
+  on("runPayBtn",()=>{const k=kpis();const month=new Date().toISOString().slice(0,7);
+    state.payrollRuns.unshift({month,headcount:k.headcount,gross:k.payroll,
+      net:Math.round(k.payroll*0.9025),status:"pending"});
+    audit("payroll run "+month);persist();toast(t("saved"));go("payroll");});
+  on("aiTaskBtn",()=>{state.tasks.unshift({id:"TSK-"+Date.now().toString().slice(-6),
+    ar:"مراجعة الإجازات المعلقة ومهام الأولوية العالية",en:"Review pending leaves and high-priority tasks",
+    priority:"high",due:new Date().toISOString().slice(0,10),done:false});
+    audit("AI suggestion → task");persist();toast(t("saved"));go("inbox");});
+  on("simBtn",()=>{["إخلاء طرف موظف مستقيل","استرداد العهد","بدء توظيف بديل"].forEach((ar,i)=>{
+      state.tasks.unshift({id:"TSK-S"+Date.now().toString().slice(-5)+i,ar,
+        en:["Resigning employee clearance","Asset return","Start replacement hiring"][i],
+        priority:"high",due:new Date().toISOString().slice(0,10),done:false});});
+    audit("simulation: resignation");persist();toast(t("saved"));go("inbox");});
+  on("autoBtn",()=>{let added=0;
+    const mk=(ar,en)=>{if(!state.tasks.some(x=>x.ar===ar&&!x.done)){
+      state.tasks.unshift({id:"TSK-A"+Date.now().toString().slice(-5)+added,ar,en,priority:"medium",
+        due:new Date().toISOString().slice(0,10),done:false});added++;}};
+    mk("متابعة وثائق تنتهي خلال ٣٠ يوماً","Follow up documents expiring in 30 days");
+    mk("تذكير: إجازات معلقة أكثر من ٣ أيام","Reminder: leaves pending over 3 days");
+    audit("automation run +"+added);persist();toast(t("saved")+" ("+fmt(added)+")");go("inbox");});
+  on("eosbBtn",()=>{const s=parseFloat($("eosbSalary").value)||0,y=parseFloat($("eosbYears").value)||0;
+    const award=Math.min(y,5)*s/2+Math.max(0,y-5)*s;
+    $("eosbOut").textContent="= "+fmt(award)+" "+t("sar");});
+  on("csvBtn",()=>{const rows=[["code","name","department","title","nationality","status","hire","salary"],
+    ...state.employees.map(e=>[e.code,e.name,e.dept,e.title,e.saudi?"Saudi":"Non-Saudi",e.status,e.hire,seePay()?e.salary:"masked"])];
+    const csv="\ufeff"+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+    a.download="nova-employees.csv";a.click();URL.revokeObjectURL(a.href);audit("export employees CSV");persist();});
+  on("resetBtn",()=>{localStorage.removeItem(LS_KEY);state=seedData();favorites=["dashboard","inbox","payroll"];
+    recent=[];persist();toast(t("resetDone"));go("dashboard");});
+  if(current==="employees"){renderEmployees();
+    $("empSearch").addEventListener("input",renderEmployees);
+    $("empDept").addEventListener("change",renderEmployees);}
+}
+
+/* ---------- language / role / boot ---------- */
+function applyLang(){ document.documentElement.lang=lang;
+  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  $("langBtn").textContent=lang==="ar"?"English":"العربية";
+  $("skipLink").textContent=L("تخطَّ إلى المحتوى","Skip to content");
+  document.querySelector("[data-i18n='menu']").textContent=t("menu");
+  document.querySelector("[data-i18n='role']").textContent=t("role");
+  $("roleSel").innerHTML=ROLES.map(r=>`<option value="${r.id}" ${r.id===role?"selected":""}>${L(r.ar,r.en)}</option>`).join("");
+  $("footer").textContent=t("footer"); }
+$("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";persist();applyLang();go(current);};
+$("roleSel").onchange=e=>{role=e.target.value;audit("role → "+role);persist();go(current);};
+$("menuBtn").onclick=()=>$("sidebar").classList.toggle("open");
+applyLang(); go("dashboard");
+</script>
+</body>
+</html>
